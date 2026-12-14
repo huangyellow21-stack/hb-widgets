@@ -265,6 +265,14 @@ function card(c,force,i){const el=document.createElement('div');el.className='ca
   let h='';for(let j=1;j<4&&j<dl.time.length;j++){const dd=new Date(dl.time[j]+'T12:00');h+=`<div><span>周${WEEK[dd.getDay()]}</span>${wxIcon(dl.weather_code[j],1,true)}<b>${Math.round(dl.temperature_2m_max[j])}°/${Math.round(dl.temperature_2m_min[j])}°</b></div>`}
   el.querySelector('.fc').innerHTML=h;foot()});
  return el}
+// 中文城市名常常只匹配到同名村镇（如「厦门」「佛山」），所以同时查「XX市」，地级以上城市排前面
+const GEO='https://geocoding-api.open-meteo.com/v1/search?count=10&language=zh&format=json&name=',GRANK={PPLC:0,PCLS:1,PPLA:1,PPLA2:2,PPLA3:3};
+async function geo(q){const vs=[q];if(/[一-鿿]$/.test(q)&&!/[市县區区省州盟旗]$/.test(q))vs.push(q+'市');let bad=0;
+ const rs=await Promise.all(vs.map(v=>fetch(GEO+encodeURIComponent(v)).then(r=>r.json()).then(d=>d.results||[]).catch(()=>{bad++;return[]})));
+ if(bad===vs.length)throw new Error('offline');
+ const seen=new Set(),out=[];rs.flat().forEach(it=>{const k=it.latitude.toFixed(1)+','+it.longitude.toFixed(1);if(!seen.has(k)){seen.add(k);out.push(it)}});
+ out.sort((a,b)=>((GRANK[a.feature_code]??5)-(GRANK[b.feature_code]??5))||((b.population||0)-(a.population||0)));
+ return out.slice(0,6)}
 function addCard(){const el=document.createElement('div');el.className='card add'+(cities.length?' slim':'');
  el.innerHTML=`<span class="plus">+</span><span class="vt">添加城市</span><div class="form"><div class="ct">＋ 添加城市</div><input placeholder="输入城市，例如 成都" maxlength="30"><div class="res"></div><div class="mute">只用你填的城市，不定位</div></div>`;
  const inp=el.querySelector('input'),res=el.querySelector('.res');let tm=0;
@@ -272,7 +280,7 @@ function addCard(){const el=document.createElement('div');el.className='card add
  const search=async()=>{const q=inp.value.trim();if(!q){res.innerHTML='';return}
   if(LINK){res.innerHTML='';const b=document.createElement('button');b.textContent='＋ 添加「'+q+'」';b.onclick=()=>addName(q);res.appendChild(b);return}
   res.innerHTML='<span class="mute">查找中…</span>';
-  try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=zh&format=json&name='+encodeURIComponent(q));const d=await r.json();const list=d.results||[];
+  try{const list=await geo(q);
    if(!list.length){res.innerHTML='<span class="mute">没找到，换个写法试试</span>';return}res.innerHTML='';
    list.forEach(it=>{const b=document.createElement('button');b.textContent=[it.name,it.admin1,it.country].filter(Boolean).join(' · ');b.onclick=()=>{cities.push({name:it.name,lat:it.latitude,lon:it.longitude});store.set('cities',cities);SFX.coin();render()};res.appendChild(b)})}
   catch(e){res.innerHTML='<span class="mute">暂时查不到，稍后再试</span>'}};
