@@ -254,7 +254,7 @@ function chips(){const w=stats(0),c=[];
  else if(k==='projects'){c.push(`本周专注 <b>${w.focus}</b> 分钟`);c.push(`本周打怪 <b>${w.kills||0}</b> 只`)}
  else if(k==='learn'){c.push(`学习连胜 <b>${streakNow()}</b> 天`);c.push(`本周学习 <b>${w.study}</b> / 4 次`)}
  else if(k==='review'){c.push(`第 <b>${isoWeek(new Date())}</b> 周`);c.push(`Lv.<b>${w.lv}</b>`);c.push(w.down?'周 BOSS 已打倒 🎉':`周 BOSS 还剩 <b>${w.hp==null?100:w.hp}%</b>`)}
- else if(k==='data'){c.push('14 个数据库');c.push('点进去切换视图')}
+ else if(k==='data'){c.push('13 个数据库');c.push('知识库在最上面')}
  $('chips').innerHTML=c.map(x=>`<span>${x}</span>`).join('')}
 chips();setInterval(chips,60000);addEventListener('storage',chips);BUS.on(()=>setTimeout(chips,300));
 let i=0;const lines=S.say||['今天也一起加油'];
