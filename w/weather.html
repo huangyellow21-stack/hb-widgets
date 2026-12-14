@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>天气</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#4A3F7A;--mute:#9A90BE;--lav:#F1ECFF;--lav2:#F7F4FF;--pink:#FF6FA5;--pink2:#FF9EC0;--vio:#B38BFF;--mint:#3DBE84;--gold:#FFC24D;--line:#ECE6FF}
+html,body{background:transparent;height:100%;overflow:hidden}
+html.nt,html.nt body{height:var(--nh,100%)}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;color:var(--ink);padding:6px 6px 16px;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.num{font-family:Nunito,-apple-system,sans-serif;font-weight:900}
+.card{position:relative;height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,#FFFFFF,#FAF8FF);border-radius:26px;box-shadow:0 16px 32px -20px rgba(110,90,200,.6),0 0 0 1px rgba(124,107,196,.07),inset 0 2px 0 #fff;padding:14px 16px 15px;overflow:hidden;min-width:0}
+.ct{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px;min-height:24px;white-space:nowrap}
+.ct .ico{width:22px;height:22px;flex:none;display:block}
+.ct .sp{margin-left:auto;display:flex;gap:4px;align-items:center}
+.tag{background:var(--lav);border-radius:999px;padding:2px 10px;font-size:12px;color:#7C6BC4;font-weight:800}
+.chip{border:0;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:900;background:var(--lav);color:#7C6BC4;white-space:nowrap;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
+.chip:hover{transform:translateY(-1px)}
+.chip.on{background:linear-gradient(135deg,var(--pink2),var(--vio));color:#fff;box-shadow:0 4px 10px -4px rgba(179,139,255,.9)}
+.chip.off{opacity:.45}
+.b1{border:0;border-radius:999px;padding:8px 20px;font-weight:900;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--pink2),var(--pink));box-shadow:0 10px 18px -8px rgba(255,111,165,.85),inset 0 2px 0 rgba(255,255,255,.4);transition:transform .2s cubic-bezier(.3,1.8,.5,1),background .4s;white-space:nowrap}
+.b1.mint{background:linear-gradient(135deg,#8BE0B5,var(--mint));box-shadow:0 10px 18px -8px rgba(61,190,132,.85),inset 0 2px 0 rgba(255,255,255,.4)}
+.b1.gold{background:linear-gradient(135deg,#FFE58A,#FFB443);color:#7A4A00;box-shadow:0 10px 18px -8px rgba(255,180,67,.9),inset 0 2px 0 rgba(255,255,255,.5)}
+.b2{border:0;border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px;color:#7C6BC4;background:var(--lav);white-space:nowrap}
+.b1:hover{transform:translateY(-1px)}.b1:active,.b2:active{transform:scale(.95)}
+[hidden]{display:none!important}
+.mute{color:var(--mute);font-size:12px;font-weight:800}
+.fx{position:absolute;pointer-events:none;z-index:20;transform:translate(-50%,-50%);animation:fxUp 1.15s cubic-bezier(.2,.8,.3,1) forwards;white-space:nowrap;font-weight:900}
+@keyframes fxUp{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-230%) scale(1)}}
+.conf{position:absolute;top:-12px;width:8px;height:13px;border-radius:3px;pointer-events:none;z-index:20;animation:conf 1.6s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy,320px)) rotate(var(--r));opacity:0}}
+.bubble{position:absolute;z-index:15;background:#fff;border-radius:14px;padding:5px 11px;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 8px 18px -8px rgba(110,90,200,.65);opacity:0;transform:translateY(4px) scale(.92);transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.bubble.on{opacity:1;transform:none}
+@keyframes popIn{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes bounceY{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}70%{transform:translateY(1px)}}
+
+/* ---------- robot rig ---------- */
+.pose{opacity:0;transition:opacity .17s linear}
+.pose.on{opacity:1}
+.poses{filter:var(--lit,none);transition:filter 1.2s}
+.pop{transform-box:view-box;transform-origin:0 0}
+.pop.go{animation:rPop .42s cubic-bezier(.3,.7,.4,1)}
+@keyframes rPop{0%{transform:none}28%{transform:scale(1.07,.92)}60%{transform:scale(.97,1.04)}100%{transform:none}}
+.eyeplace{transform-box:view-box;transform-origin:0 0;transition:transform .28s cubic-bezier(.3,1.25,.5,1)}
+.eyelook{transition:transform .25s ease-out}
+.eyes{opacity:0;transform:scale(.55);transition:opacity .14s,transform .24s cubic-bezier(.3,1.7,.5,1);transform-box:fill-box;transform-origin:center;fill:#A6F4FF;filter:url(#bEyeGlow)}
+.eyes.ln{fill:none;stroke:#A6F4FF;stroke-width:4.6;stroke-linecap:round}
+.rig[data-eye=n] .e-n,.rig[data-eye=f] .e-f,.rig[data-eye=o] .e-o,.rig[data-eye=d] .e-d,.rig[data-eye=h] .e-h,.rig[data-eye=s] .e-s,.rig[data-eye=w] .e-w{opacity:1;transform:none}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.e-f .eye{animation-duration:3.1s}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%,97%{transform:scaleY(.1)}}
+.e-w path{transform-box:fill-box;transform-origin:center;animation:twk .8s ease-in-out infinite alternate}
+@keyframes twk{to{transform:scale(.78) rotate(14deg)}}
+.float{animation:rFloat 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes rFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.shadow{transform-box:fill-box;transform-origin:center;animation:rShad 3.4s ease-in-out infinite}
+@keyframes rShad{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.86);opacity:.75}}
+.jump{animation:rJump .7s cubic-bezier(.3,.7,.4,1)}
+@keyframes rJump{0%{transform:none}18%{transform:translateY(4px) scale(1.06,.9)}50%{transform:translateY(-40px) scale(.96,1.05)}82%{transform:translateY(0)}90%{transform:translateY(2px) scale(1.05,.95)}100%{transform:none}}
+.zz text{font-family:Nunito;font-weight:900;fill:#8C7FC9;animation:zz 2.6s ease-in-out infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(16px,-24px)}}
+@media(prefers-reduced-motion:reduce){.float,.shadow,.e-w path{animation:none!important}}
+
+body{display:flex;flex-direction:column;padding-bottom:4px}
+.wrap{display:flex;gap:12px;flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;padding:0 2px 8px;scrollbar-width:thin}
+.wrap>.card{height:auto;flex:1 1 210px;min-width:196px;max-width:290px;animation:cardIn .5s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes cardIn{0%{transform:translateY(10px) scale(.96);opacity:0}100%{transform:none;opacity:1}}
+.x{border:0;background:var(--lav);color:#9C8BDB;border-radius:999px;width:22px;height:22px;font-size:13px;font-weight:900;line-height:22px;transition:all .2s}
+.x:hover{background:#FFE1EA;color:#FF6F8E}.x.sure{width:auto;padding:0 9px;background:#FF6F8E;color:#fff;font-size:11.5px}
+.top{display:flex;gap:8px;align-items:center;margin-top:4px}
+.wx{width:76px;height:60px;flex:none;overflow:visible}
+.temp{font-size:38px;line-height:1}
+.cond{font-size:13px;font-weight:900;color:#7C6BC4;margin-top:2px;white-space:nowrap}
+.meta{margin-top:4px;font-size:11.5px;font-weight:800;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc{display:flex;margin-top:auto;gap:6px}
+.fc div{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;background:linear-gradient(180deg,#F1ECFF,#E9E2FF);border-radius:14px;padding:3px 2px 4px;font-size:11px;font-weight:800;color:#8E84B8;box-shadow:inset 0 1px 0 #fff}
+.fc svg{width:32px;height:24px;overflow:visible}
+.fc b{font-family:Nunito;font-size:12.5px;color:var(--ink)}
+/* add card */
+.add.slim{flex:0 0 58px;min-width:58px;max-width:58px;padding:0;cursor:pointer;align-items:center;justify-content:center;gap:8px;color:#9C8BDB;transition:background .2s}
+.add.slim:hover{background:linear-gradient(180deg,#FFF6FA,#F1ECFF);color:#7C6BC4}
+.add .plus{display:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--pink2),var(--vio));color:#fff;font-size:22px;font-weight:900;line-height:34px;text-align:center;box-shadow:0 6px 12px -6px rgba(179,139,255,.9)}
+.add .vt{display:none;writing-mode:vertical-rl;letter-spacing:.25em;font-size:12px;font-weight:900}
+.add.slim .plus,.add.slim .vt{display:block}
+.add.slim .form{display:none}
+.form{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.form input{font-size:13px;font-weight:800;border:0;background:var(--lav2);border-radius:12px;padding:9px 12px;outline:none;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s;width:100%}
+.form input:focus{box-shadow:inset 0 0 0 2px #CDBDFF}
+.res{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0;flex:1}
+.res button{text-align:left;font-size:12px;font-weight:800;background:#fff;border:0;border-radius:10px;padding:6px 9px;box-shadow:0 0 0 1px var(--line)}
+.res button:hover{background:linear-gradient(135deg,#FFF0F6,#F1ECFF)}
+.card.link{cursor:pointer;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.card.link:hover{transform:translateY(-2px)}
+.temp.lk{font-size:24px;letter-spacing:.02em}
+.fc .go{flex:1;flex-direction:row;justify-content:center;gap:6px;padding:7px 8px;font-size:12px;color:#7C6BC4;background:linear-gradient(135deg,#FFF0F6,#EDE6FF)}
+.foot{padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;height:14px}
+/* icon motion */
+.wsun{transform-box:fill-box;transform-origin:center;animation:wsun 4s ease-in-out infinite}
+@keyframes wsun{50%{transform:scale(1.06)}}
+.wray{transform-box:fill-box;transform-origin:center;animation:wspin 18s linear infinite}
+@keyframes wspin{to{transform:rotate(360deg)}}
+.wcl{animation:wcl 5s ease-in-out infinite alternate}.wcl.b{animation-duration:7s;animation-direction:alternate-reverse}
+@keyframes wcl{to{transform:translateX(5px)}}
+.wdrop{animation:wdrop 1s linear infinite;animation-delay:var(--dl,0s)}
+@keyframes wdrop{0%{transform:translate(0,-4px);opacity:0}20%{opacity:1}100%{transform:translate(-4px,16px);opacity:0}}
+.wflake{animation:wflake 2.6s linear infinite;animation-delay:var(--dl,0s)}
+@keyframes wflake{0%{transform:translate(0,-4px);opacity:0}20%{opacity:1}50%{transform:translate(3px,7px)}100%{transform:translate(-2px,18px);opacity:0}}
+.wbolt{animation:wbolt 2.4s steps(1) infinite}
+@keyframes wbolt{0%,58%,72%,100%{opacity:0}60%,70%{opacity:1}}
+.wfog{animation:wfog 4s ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+@keyframes wfog{from{transform:translateX(-4px)}to{transform:translateX(5px)}}
+.wstar{transform-box:fill-box;transform-origin:center;animation:wstar 2.2s ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes wstar{0%,100%{opacity:.3;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+</style></head><body>
+<div class="wrap" id="wrap"></div>
+<div class="foot mute" id="foot"></div>
+<script>window.HB_ENV='web';window.HB_ASSET={"robot_cheer.png": "../img/robot_cheer.webp", "robot_dash.png": "../img/robot_dash.webp", "robot_focus.png": "../img/robot_focus.webp", "robot_idle.png": "../img/robot_idle.webp", "robot_sleep.png": "../img/robot_sleep.webp", "robot_win.png": "../img/robot_win.webp", "slime.png": "../img/slime.webp"};window.HB_PAGES={"home": "43258b9f2509816e9248cc50521f38ca", "compass": "43658b9f25098145b22fd5b3a508ff91", "events": "43658b9f250981fdafcef85b32f54d57", "projects": "43658b9f250981ce93f2e5838e329dfd", "learn": "43658b9f2509811db5e2effc9076f915", "review": "43658b9f25098108b00afea0778bcad3", "data": "07458b9f250983aa832201988ed60ef0", "archive": "43658b9f250981a28e0de35bf1f2f527"};window.HB_HASH="cities=北京|39.9042|116.4074";
+/* ===== B kit: shared helpers for every widget (inlined by tools/build_b.py) ===== */
+const $=id=>document.getElementById(id),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp1=v=>Math.max(-1,Math.min(1,v));
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const WEEK=['日','一','二','三','四','五','六'];
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y0)/864e5+1)/7)}
+function dayOfYear(d){return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(d.getFullYear(),0,1))/864e5)+1}
+const weekDays=()=>{const d=new Date(),out=[];for(let i=(d.getDay()+6)%7;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);out.push(dayKey(x))}return out};
+const hashQ=new URLSearchParams(location.hash.slice(1)||window.HB_HASH||''); // HB_HASH: defaults baked in by a build that can't use a URL hash
+// same keys as the pixel widgets (prefix hb2-), so earlier check-ins carry over
+const store={mem:{},get(k,d){try{const v=localStorage.getItem('hb2-'+k);if(v!=null)return JSON.parse(v)}catch(e){}return k in this.mem?this.mem[k]:d},set(k,v){this.mem[k]=v;try{localStorage.setItem('hb2-'+k,JSON.stringify(v))}catch(e){}}};
+function replay(el,cls,ms){el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls);if(ms){clearTimeout(el['_t'+cls]);el['_t'+cls]=setTimeout(()=>el.classList.remove(cls),ms)}}
+// soft chimes (sine), off with store 'sound'=false
+const SFX={c:null,get on(){return store.get('sound',true)},play(notes,type,vol){if(!this.on)return;try{const C=window.AudioContext||window.webkitAudioContext;this.c=this.c||new C();const c=this.c;let t=c.currentTime+.01;
+ notes.forEach(([f,d])=>{if(f){const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.07,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+d*1.6);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d*1.7)}t+=d})}catch(e){}},
+ tap(){this.play([[1180,.05]],'sine',.05)},blip(){this.play([[660,.06],[990,.09]])},coin(){this.play([[988,.07],[1319,.22]],'triangle')},down(){this.play([[520,.08],[390,.12]])},
+ done(){this.play([[523,.1],[659,.1],[784,.1],[1047,.16],[0,.05],[784,.09],[1047,.32]],'triangle')}};
+// widgets on the same Notion page talk to each other (same origin only)
+// BroadcastChannel when the widgets share an origin; otherwise post to every frame on the page
+// (Notion may host each embed in its own sandboxed origin), de-duplicated by message id
+const BUS=(()=>{let ch=null;try{ch=new BroadcastChannel('hb')}catch(e){}const ls=[],seen=new Set(),me=Math.random().toString(36).slice(2);
+ const deliver=d=>{if(!d||!d.__hbbus||seen.has(d.id))return;seen.add(d.id);ls.forEach(f=>f(d.m||{}))};
+ if(ch)ch.onmessage=e=>deliver(e.data);
+ addEventListener('message',e=>deliver(e.data));
+ function walk(w,msg,depth){if(depth>5)return;let n=0;try{n=w.frames.length}catch(e){return}for(let i=0;i<n;i++){let f=null;try{f=w.frames[i]}catch(e){}if(!f)continue;if(f!==window){try{f.postMessage(msg,'*')}catch(e){}}walk(f,msg,depth+1)}}
+ return{send(m){const msg={__hbbus:1,id:me+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),m};seen.add(msg.id);try{ch&&ch.postMessage(msg)}catch(e){}let top=window;try{top=window.top||window}catch(e){}walk(top,msg,0)},on(f){ls.push(f)}}})();
+
+/* shared svg defs */
+document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="bEyeGlow" x="-120%" y="-120%" width="340%" height="340%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="bSoft2" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#6B5BA8" flood-opacity=".26"/></filter>
+<filter id="bGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="bShadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2E2440" stop-opacity=".38"/><stop offset="1" stop-color="#2E2440" stop-opacity="0"/></radialGradient>
+<linearGradient id="bRingG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB3D0"/><stop offset="1" stop-color="#FF6FA5"/></linearGradient>
+<linearGradient id="bRingM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A6F0C6"/><stop offset="1" stop-color="#3DBE84"/></linearGradient>
+<linearGradient id="bRingP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9CCFF"/><stop offset="1" stop-color="#A08BE8"/></linearGradient>
+<linearGradient id="bG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE38A"/><stop offset="1" stop-color="#FFA95C"/></linearGradient>
+<linearGradient id="bG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FD3FF"/><stop offset="1" stop-color="#5B8DEF"/></linearGradient>
+<linearGradient id="bG3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A6F0C6"/><stop offset="1" stop-color="#3DBE84"/></linearGradient>
+<linearGradient id="bG4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2CCFF"/><stop offset="1" stop-color="#9B6CFF"/></linearGradient>
+<linearGradient id="bG5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC9A8"/><stop offset="1" stop-color="#FF7E6B"/></linearGradient>
+<radialGradient id="bSun2" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFBE6"/><stop offset=".55" stop-color="#FFD98A"/><stop offset="1" stop-color="#FFAF5F"/></radialGradient>
+<radialGradient id="bMoon2" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#FFFDF2"/><stop offset=".6" stop-color="#FFF0BF"/><stop offset="1" stop-color="#F2CF7E"/></radialGradient>
+<radialGradient id="bCl2" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#DCD5FF"/></radialGradient>
+<radialGradient id="bCl3" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#E9E6F5"/><stop offset="1" stop-color="#A9A3C6"/></radialGradient>
+<radialGradient id="bTom" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFD0CC"/><stop offset=".45" stop-color="#FF7B72"/><stop offset="1" stop-color="#E0443E"/></radialGradient>
+<linearGradient id="bFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF7A45"/><stop offset=".55" stop-color="#FFB443"/><stop offset="1" stop-color="#FFE58A"/></linearGradient>
+<linearGradient id="bFlameIn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE58A"/><stop offset="1" stop-color="#FFFBEA"/></linearGradient>
+<linearGradient id="bFlameB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5B6CFF"/><stop offset=".55" stop-color="#6FC8FF"/><stop offset="1" stop-color="#C9F3FF"/></linearGradient>
+<linearGradient id="bVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3656"/><stop offset="1" stop-color="#14121F"/></linearGradient>
+</defs></svg>`);
+
+/* small glossy title icons */
+const TICON={
+ cal:'<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="5" fill="url(#bCl2)" filter="url(#bSoft2)"/><path d="M3 10 V9 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 v1z" fill="url(#bRingG)"/><rect x="7.5" y="2.5" width="2.4" height="5" rx="1.2" fill="#B38BFF"/><rect x="14.1" y="2.5" width="2.4" height="5" rx="1.2" fill="#B38BFF"/><circle cx="12" cy="15.5" r="2.4" fill="#FF9EC0"/></svg>',
+ wx:'<svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6" fill="url(#bSun2)"/><g filter="url(#bSoft2)"><circle cx="10" cy="16" r="4" fill="url(#bCl2)"/><circle cx="15" cy="14" r="5" fill="url(#bCl2)"/><rect x="7" y="15" width="14" height="5" rx="2.5" fill="url(#bCl2)"/></g></svg>',
+ time:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#ECE6FF" stroke-width="3.4"/><path d="M12 3 a9 9 0 0 1 8.6 11.7" fill="none" stroke="url(#bG4)" stroke-width="3.4" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="#B38BFF"/></svg>',
+ tomato:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8" fill="url(#bTom)" filter="url(#bSoft2)"/><path d="M8 6.5 q2.4 1 4 -1.5 q1.6 2.5 4 1.5 q-1.4 2.4 -4 2 q-2.6 .4 -4 -2z" fill="#4FC26A"/><ellipse cx="9" cy="10.5" rx="2.2" ry="1.2" fill="#fff" opacity=".6" transform="rotate(-28 9 10.5)"/></svg>',
+ heart:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 21 L3.6 12.6 a5 5 0 0 1 8.4 -6.4 a5 5 0 0 1 8.4 6.4z" fill="url(#bRingG)" filter="url(#bSoft2)"/><ellipse cx="8" cy="9" rx="2" ry="1.3" fill="#fff" opacity=".7"/></svg>',
+ flame:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2.5 C14 7 19 9 19 14.5 a7 7 0 0 1 -14 0 C5 11 7.5 9.5 8.5 7 C9.5 9.5 11 10 11 10 C11 7 11.5 5 12 2.5z" fill="url(#bFlame)" filter="url(#bSoft2)"/><path d="M12 12 c1.5 2 3 3 3 5 a3 3 0 0 1 -6 0 c0 -2 1.6 -2.6 3 -5z" fill="url(#bFlameIn)"/></svg>'};
+
+/* ===== robot rig: rendered poses + code-drawn eyes ===== */
+const IMG='../img/',ENV=window.HB_ENV||'',ASSET=window.HB_ASSET||{},A=n=>ASSET[n]||IMG+n; // the Notion build inlines images into HB_ASSET
+// Notion sizes an HTML block from its content, so a widget that fills 100% of the frame never settles on a height.
+// There the page gets a fixed height instead (HB_NH: pixels, or a function of the frame width).
+if(ENV==='notion'&&window.HB_NH){const de=document.documentElement;de.classList.add('nt');
+ const fit=()=>{const h=typeof HB_NH==='function'?HB_NH(innerWidth):HB_NH;de.style.setProperty('--nh',Math.round(h)+'px')};fit();addEventListener('resize',fit)}
+const RS=.34,RVW=96.6,RVH=55.1;
+const POSE={idle:{w:472,h:692,b:664,tx:236,vc:[.5289,.3443],vb:[.2013,.224,.803,.4581],vr:-5.4},
+ cheer:{w:612,h:684,b:655,tx:323,vc:[.5122,.328],vb:[.2794,.212,.7173,.443],vr:-11.8},
+ dash:{w:580,h:640,b:613,tx:271,vc:[.7028,.3611],vb:[.5172,.225,.881,.4953],vr:13.6},
+ sleep:{w:464,h:660,b:632,tx:203,vc:[.5952,.3899],vb:[.3297,.2652,.8621,.5167],vr:.3},
+ focus:{w:468,h:688,b:660,tx:243,vc:[.5368,.3689],vb:[.2821,.25,.7885,.4956],vr:-4.5},
+ win:{w:536,h:688,b:661,tx:316,vc:[.5727,.345],vb:[.3004,.2093,.7966,.4564],vr:2.4}};
+const EYES=`<g class="eyes e-n"><rect class="eye" x="-28" y="-12" width="14" height="24" rx="7"/><rect class="eye" x="14" y="-12" width="14" height="24" rx="7"/></g>
+<g class="eyes e-f"><rect class="eye" x="-23" y="-1" width="13" height="12" rx="6"/><rect class="eye" x="17" y="-1" width="13" height="12" rx="6"/></g>
+<g class="eyes e-o"><circle class="eye" cx="-21" cy="0" r="10.5"/><circle class="eye" cx="21" cy="0" r="10.5"/></g>
+<g class="eyes e-d"><path d="M-30 -8 L-12 -2 V8 a5 5 0 0 1 -5 5 H-25 a5 5 0 0 1 -5 -5Z"/><path d="M30 -8 L12 -2 V8 a5 5 0 0 0 5 5 H25 a5 5 0 0 0 5 -5Z"/></g>
+<g class="eyes e-h ln"><path d="M-29 4 q8 -13 16 0"/><path d="M13 4 q8 -13 16 0"/></g>
+<g class="eyes e-s ln"><path d="M-28 1 q7 5 14 0"/><path d="M14 1 q7 5 14 0"/></g>
+<g class="eyes e-w"><path d="M-21 -14 Q-19 -2 -7 0 Q-19 2 -21 14 Q-23 2 -35 0 Q-23 -2 -21 -14Z"/><path d="M21 -14 Q23 -2 35 0 Q23 2 21 14 Q19 2 7 0 Q19 -2 21 -14Z"/></g>`;
+function makeRig(g,only){
+ const names=only||Object.keys(POSE);let s='<g class="pop"><g class="poses">';
+ for(const n of names){const p=POSE[n];s+=`<image class="pose" data-p="${n}" href="${A(`robot_${n}.png`)}" x="${(-p.tx*RS).toFixed(1)}" y="${(-p.b*RS).toFixed(1)}" width="${(p.w*RS).toFixed(1)}" height="${(p.h*RS).toFixed(1)}"/>`}
+ g.innerHTML=s+'</g><g class="eyeplace"><g class="eyelook">'+EYES+'</g></g></g>';
+ const imgs={};$$('.pose',g).forEach(i=>imgs[i.dataset.p]=i);
+ const place=g.querySelector('.eyeplace'),look=g.querySelector('.eyelook'),pop=g.querySelector('.pop');let pose=null,eye=g.dataset.eye;
+ function placeEyes(n,instant){const p=POSE[n],ex=(p.vc[0]*p.w-p.tx)*RS,ey=(p.vc[1]*p.h-p.b)*RS,sx=(p.vb[2]-p.vb[0])*p.w*RS/RVW,sy=Math.min(1.08,(p.vb[3]-p.vb[1])*p.h*RS/RVH);
+  if(instant)place.style.transition='none';
+  place.style.transform=`translate(${ex.toFixed(1)}px,${ey.toFixed(1)}px) rotate(${(p.vr*.8).toFixed(1)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+  if(instant){void place.getBoundingClientRect();place.style.transition=''}}
+ function set(n,e){if(e&&e!==eye){eye=e;g.dataset.eye=e}
+  if(n&&n!==pose&&imgs[n]){const first=!pose;if(pose)imgs[pose].classList.remove('on');imgs[n].classList.add('on');pose=n;g.dataset.pose=n;placeEyes(n,first);
+   if(!first){pop.classList.remove('go');void pop.getBoundingClientRect();pop.classList.add('go')}}}
+ for(const n of names){const i=new Image();i.src=A(`robot_${n}.png`)}
+ return{set,look:(x,y)=>{look.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`},get pose(){return pose},get eye(){return eye}}}
+
+/* effects */
+function confetti(host,n,dy){const cols=['#FF9EC0','#FFD24D','#B38BFF','#8BE0B5','#9FD3FF','#FF6FA5'];for(let i=0;i<(n||20);i++){const c=document.createElement('i');c.className='conf';c.style.left=rnd(10,90)+'%';c.style.background=cols[i%cols.length];
+ c.style.setProperty('--dx',rnd(-60,60).toFixed(0)+'px');c.style.setProperty('--r',rnd(-540,540).toFixed(0)+'deg');if(dy)c.style.setProperty('--dy',Math.max(40,dy-24)+'px');c.style.animationDelay=(i*25)+'ms';host.appendChild(c);setTimeout(()=>c.remove(),2200)}}
+function fxAt(host,html,x,y,cls){const s=document.createElement('div');s.className='fx '+(cls||'');s.innerHTML=html;s.style.left=x+'px';s.style.top=y+'px';host.appendChild(s);setTimeout(()=>s.remove(),1700)}
+function bubbleSay(el,text,ms){el.textContent=text;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),ms||2200)}
+
+(()=>{
+let cities=store.get('cities',null);
+if(!cities){cities=[];const q=hashQ.get('cities');if(q)cities=q.split(',').map(s=>{const [name,lat,lon]=s.split('|');return{name,lat:+lat,lon:+lon}}).filter(c=>c.name&&isFinite(c.lat));store.set('cities',cities)}
+const CN={0:'晴',1:'大致晴朗',2:'多云',3:'阴',45:'雾',48:'雾凇',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',56:'冻毛毛雨',57:'冻毛毛雨',61:'小雨',63:'中雨',65:'大雨',66:'冻雨',67:'冻雨',71:'小雪',73:'中雪',75:'大雪',77:'雪粒',80:'阵雨',81:'阵雨',82:'强阵雨',85:'阵雪',86:'阵雪',95:'雷阵雨',96:'雷阵雨伴冰雹',99:'雷阵雨伴冰雹'};
+const kind=c=>c==null||c<0?'none':c===0?'clear':c<=2?'part':c===3?'cloud':c===45||c===48?'fog':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'storm':'cloud';
+/* soft 3D weather icons, viewBox 80x64 */
+const cloud=(x,y,s,f,cls)=>`<g class="wcl ${cls||''}" filter="url(#bSoft2)"><g transform="translate(${x} ${y}) scale(${s})" fill="${f}"><circle cx="-12" cy="2" r="10"/><circle cx="2" cy="-6" r="14"/><circle cx="16" cy="3" r="9"/><rect x="-22" y="2" width="46" height="12" rx="6"/></g></g>`;
+const sun=(x,y,r)=>`<g><circle cx="${x}" cy="${y}" r="${r*1.25}" fill="#FFE6A8" opacity=".55" filter="url(#bGlow)"/><g class="wray">${[0,45,90,135,180,225,270,315].map(a=>`<rect x="${x-1.6}" y="${y-r-8}" width="3.2" height="5" rx="1.6" fill="#FFD27A" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g><circle class="wsun" cx="${x}" cy="${y}" r="${r}" fill="url(#bSun2)" filter="url(#bSoft2)"/></g>`;
+const moon=(x,y,r)=>`<g><circle cx="${x}" cy="${y}" r="${r*1.3}" fill="#FFF3C8" opacity=".45" filter="url(#bGlow)"/><path d="M${x+r*.35} ${y-r} a${r} ${r} 0 1 0 ${r*.65} ${r*1.55} a${r*.8} ${r*.8} 0 0 1 ${-r*.65} ${-r*1.55}z" fill="url(#bMoon2)" filter="url(#bSoft2)"/>${[[12,12,0],[66,18,-.8],[58,6,-1.4]].map(([a,b,dl])=>`<path class="wstar" style="--dl:${dl}s" d="M${a} ${b-3} L${a+1} ${b-1} L${a+3} ${b} L${a+1} ${b+1} L${a} ${b+3} L${a-1} ${b+1} L${a-3} ${b} L${a-1} ${b-1}Z" fill="#FFE58A"/>`).join('')}</g>`;
+function wxIcon(code,day,small){const k=kind(code);let s='';
+ if(k==='clear')s=day?sun(40,32,16):moon(40,32,15);
+ else if(k==='part')s=(day?sun(30,24,12):moon(30,24,11))+cloud(46,40,.8,'url(#bCl2)');
+ else if(k==='cloud')s=cloud(30,26,.75,'url(#bCl3)','b')+cloud(46,38,.85,'url(#bCl2)');
+ else if(k==='fog')s=cloud(40,26,.8,'url(#bCl2)')+[44,51,58].map((y,i)=>`<rect class="wfog" style="--dl:${-i*.7}s" x="${16+i*4}" y="${y}" width="${46-i*6}" height="3.6" rx="1.8" fill="#C9C0E6"/>`).join('');
+ else if(k==='rain'||k==='storm')s=cloud(40,26,.85,k==='storm'?'url(#bCl3)':'url(#bCl2)')+[24,34,44,54].map((x,i)=>`<path class="wdrop" style="--dl:${(-i*.27).toFixed(2)}s" d="M${x} 44 q3 5 0 7.4 q-3 -2.4 0 -7.4z" fill="#8EC5FF"/>`).join('')+(k==='storm'?`<path class="wbolt" d="M42 38 L34 52 L40 52 L36 62 L48 46 L42 46 L46 38Z" fill="#FFD24D" stroke="#fff" stroke-width="1.2"/>`:'');
+ else if(k==='snow')s=cloud(40,26,.85,'url(#bCl2)')+[22,32,42,52,60].map((x,i)=>`<circle class="wflake" style="--dl:${(-i*.5).toFixed(1)}s" cx="${x}" cy="46" r="2.8" fill="#fff" stroke="#C9C0E6" stroke-width="1"/>`).join('');
+ else s=cloud(40,32,.85,'url(#bCl3)')+'<text x="44" y="42" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="14" fill="#fff">?</text>';
+ return `<svg class="wx" viewBox="${small?'10 8 60 50':'0 0 80 64'}">${s}</svg>`}
+const key=c=>'wx-'+(+c.lat).toFixed(2)+','+(+c.lon).toFixed(2);
+// Notion's sandbox only lets a widget talk to a few CDNs, so no weather API is reachable there:
+// cards then open the city's forecast in a new tab instead (Notion turns window.open into a normal link)
+const LINK=ENV==='notion',hasXY=c=>c.lat!=null&&isFinite(c.lat)&&isFinite(c.lon);
+const wxUrl=c=>'https://www.bing.com/search?q='+encodeURIComponent(c.name+' 天气');
+function linkCard(el,c,failed){const h=new Date().getHours(),day=h>=6&&h<18;el.classList.add('link');el.title='在新标签页看 '+c.name+' 的天气';
+ el.querySelector('.wx').outerHTML=wxIcon(2,day);const t=el.querySelector('.temp');t.textContent='看天气';t.classList.add('lk');
+ el.querySelector('.cond').textContent=failed?'暂时连不上，点卡片去看':'点卡片在新标签页打开';
+ el.querySelector('.meta').textContent=failed?'稍后会自动再试':'Notion 里的小组件不能联网';
+ el.querySelector('.fc').innerHTML='<div class="go">必应天气 ↗</div>';
+ el.onclick=e=>{if(e.target.closest('.x'))return;SFX.tap();window.open(wxUrl(c),'_blank')}}
+async function load(c,force){const cached=store.get(key(c),null);if(cached&&!force&&Date.now()-cached.t<30*60e3)return cached;
+ try{const u='https://api.open-meteo.com/v1/forecast?latitude='+c.lat+'&longitude='+c.lon+'&current=temperature_2m,apparent_temperature,weather_code,is_day,relative_humidity_2m,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4';
+  const r=await fetch(u);if(!r.ok)throw 0;const d=await r.json(),v={t:Date.now(),d};store.set(key(c),v);return v}catch(e){return cached&&cached.d?Object.assign({stale:true},cached):null}}
+const T=v=>Math.round(v)+'°';
+function card(c,force,i){const el=document.createElement('div');el.className='card city';el.style.animationDelay=(i*70)+'ms';
+ el.innerHTML=`<div class="ct"><span class="nm"></span><span class="sp"><button class="x" title="删掉这张卡">×</button></span></div><div class="top">${wxIcon(null,1)}<div><div class="temp num">--</div><div class="cond">加载中…</div></div></div><div class="meta"></div><div class="fc"></div>`;
+ el.querySelector('.nm').textContent=c.name;
+ const x=el.querySelector('.x');let armed=0;x.onclick=()=>{if(!armed){armed=1;x.textContent='删除？';x.classList.add('sure');setTimeout(()=>{armed=0;x.textContent='×';x.classList.remove('sure')},2500);return}
+  el.style.transition='transform .3s,opacity .3s';el.style.transform='scale(.9)';el.style.opacity='0';SFX.down();setTimeout(()=>{cities.splice(cities.indexOf(c),1);store.set('cities',cities);render()},280)};
+ if(LINK||!hasXY(c)){linkCard(el,c,false);return el}
+ load(c,force).then(v=>{const cond=el.querySelector('.cond');if(!v){linkCard(el,c,true);return}
+  const cur=v.d.current,dl=v.d.daily;el.querySelector('.wx').outerHTML=wxIcon(cur.weather_code,cur.is_day);
+  el.querySelector('.temp').textContent=T(cur.temperature_2m);cond.textContent=(CN[cur.weather_code]||'—')+(cur.apparent_temperature!=null?' · 体感 '+T(cur.apparent_temperature):'')+(v.stale?' · 旧数据':'');
+  const bf=[1,6,12,20,29,39,50,62,75,89,103,118].filter(w=>cur.wind_speed_10m>=w).length;
+  el.querySelector('.meta').textContent=T(dl.temperature_2m_min[0])+' ~ '+T(dl.temperature_2m_max[0])+' · 湿度 '+cur.relative_humidity_2m+'% · 风 '+bf+' 级';
+  let h='';for(let j=1;j<4&&j<dl.time.length;j++){const dd=new Date(dl.time[j]+'T12:00');h+=`<div><span>周${WEEK[dd.getDay()]}</span>${wxIcon(dl.weather_code[j],1,true)}<b>${Math.round(dl.temperature_2m_max[j])}°/${Math.round(dl.temperature_2m_min[j])}°</b></div>`}
+  el.querySelector('.fc').innerHTML=h;foot()});
+ return el}
+function addCard(){const el=document.createElement('div');el.className='card add'+(cities.length?' slim':'');
+ el.innerHTML=`<span class="plus">+</span><span class="vt">添加城市</span><div class="form"><div class="ct">＋ 添加城市</div><input placeholder="输入城市，例如 成都" maxlength="30"><div class="res"></div><div class="mute">只用你填的城市，不定位</div></div>`;
+ const inp=el.querySelector('input'),res=el.querySelector('.res');let tm=0;
+ const addName=q=>{cities.push({name:q,lat:null,lon:null});store.set('cities',cities);SFX.coin();render()};
+ const search=async()=>{const q=inp.value.trim();if(!q){res.innerHTML='';return}
+  if(LINK){res.innerHTML='';const b=document.createElement('button');b.textContent='＋ 添加「'+q+'」';b.onclick=()=>addName(q);res.appendChild(b);return}
+  res.innerHTML='<span class="mute">查找中…</span>';
+  try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=zh&format=json&name='+encodeURIComponent(q));const d=await r.json();const list=d.results||[];
+   if(!list.length){res.innerHTML='<span class="mute">没找到，换个写法试试</span>';return}res.innerHTML='';
+   list.forEach(it=>{const b=document.createElement('button');b.textContent=[it.name,it.admin1,it.country].filter(Boolean).join(' · ');b.onclick=()=>{cities.push({name:it.name,lat:it.latitude,lon:it.longitude});store.set('cities',cities);SFX.coin();render()};res.appendChild(b)})}
+  catch(e){res.innerHTML='<span class="mute">暂时查不到，稍后再试</span>'}};
+ el.onclick=e=>{if(!el.classList.contains('slim'))return;el.classList.remove('slim');SFX.tap();setTimeout(()=>inp.focus(),0)};
+ inp.onblur=()=>{setTimeout(()=>{if(!inp.value.trim()&&cities.length&&!el.contains(document.activeElement))el.classList.add('slim')},200)};
+ inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(search,450)};inp.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(tm);if(LINK&&inp.value.trim()){addName(inp.value.trim());return}search()}if(e.key==='Escape'){inp.value='';inp.blur()}};
+ return el}
+function foot(){const ts=cities.map(c=>store.get(key(c),null)).filter(Boolean).map(v=>v.t);const t=ts.length?new Date(Math.min(...ts)):null;
+ if(LINK){$('foot').textContent='Notion 不让小组件联网 · 点卡片看天气 · 只用你填的城市';return}
+ $('foot').textContent='天气来自 Open-Meteo'+(t?' · 更新于 '+pad(t.getHours())+':'+pad(t.getMinutes()):'')+' · 只用你填的城市，不定位'}
+function render(force){const w=$('wrap');w.innerHTML='';cities.forEach((c,i)=>w.appendChild(card(c,force,i)));w.appendChild(addCard());foot()}
+render();setInterval(()=>render(true),30*60e3);
+})();
+</script></body></html>

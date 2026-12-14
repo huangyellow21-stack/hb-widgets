@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>心情</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#4A3F7A;--mute:#9A90BE;--lav:#F1ECFF;--lav2:#F7F4FF;--pink:#FF6FA5;--pink2:#FF9EC0;--vio:#B38BFF;--mint:#3DBE84;--gold:#FFC24D;--line:#ECE6FF}
+html,body{background:transparent;height:100%;overflow:hidden}
+html.nt,html.nt body{height:var(--nh,100%)}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;color:var(--ink);padding:6px 6px 16px;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.num{font-family:Nunito,-apple-system,sans-serif;font-weight:900}
+.card{position:relative;height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,#FFFFFF,#FAF8FF);border-radius:26px;box-shadow:0 16px 32px -20px rgba(110,90,200,.6),0 0 0 1px rgba(124,107,196,.07),inset 0 2px 0 #fff;padding:14px 16px 15px;overflow:hidden;min-width:0}
+.ct{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px;min-height:24px;white-space:nowrap}
+.ct .ico{width:22px;height:22px;flex:none;display:block}
+.ct .sp{margin-left:auto;display:flex;gap:4px;align-items:center}
+.tag{background:var(--lav);border-radius:999px;padding:2px 10px;font-size:12px;color:#7C6BC4;font-weight:800}
+.chip{border:0;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:900;background:var(--lav);color:#7C6BC4;white-space:nowrap;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
+.chip:hover{transform:translateY(-1px)}
+.chip.on{background:linear-gradient(135deg,var(--pink2),var(--vio));color:#fff;box-shadow:0 4px 10px -4px rgba(179,139,255,.9)}
+.chip.off{opacity:.45}
+.b1{border:0;border-radius:999px;padding:8px 20px;font-weight:900;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--pink2),var(--pink));box-shadow:0 10px 18px -8px rgba(255,111,165,.85),inset 0 2px 0 rgba(255,255,255,.4);transition:transform .2s cubic-bezier(.3,1.8,.5,1),background .4s;white-space:nowrap}
+.b1.mint{background:linear-gradient(135deg,#8BE0B5,var(--mint));box-shadow:0 10px 18px -8px rgba(61,190,132,.85),inset 0 2px 0 rgba(255,255,255,.4)}
+.b1.gold{background:linear-gradient(135deg,#FFE58A,#FFB443);color:#7A4A00;box-shadow:0 10px 18px -8px rgba(255,180,67,.9),inset 0 2px 0 rgba(255,255,255,.5)}
+.b2{border:0;border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px;color:#7C6BC4;background:var(--lav);white-space:nowrap}
+.b1:hover{transform:translateY(-1px)}.b1:active,.b2:active{transform:scale(.95)}
+[hidden]{display:none!important}
+.mute{color:var(--mute);font-size:12px;font-weight:800}
+.fx{position:absolute;pointer-events:none;z-index:20;transform:translate(-50%,-50%);animation:fxUp 1.15s cubic-bezier(.2,.8,.3,1) forwards;white-space:nowrap;font-weight:900}
+@keyframes fxUp{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-230%) scale(1)}}
+.conf{position:absolute;top:-12px;width:8px;height:13px;border-radius:3px;pointer-events:none;z-index:20;animation:conf 1.6s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy,320px)) rotate(var(--r));opacity:0}}
+.bubble{position:absolute;z-index:15;background:#fff;border-radius:14px;padding:5px 11px;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 8px 18px -8px rgba(110,90,200,.65);opacity:0;transform:translateY(4px) scale(.92);transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.bubble.on{opacity:1;transform:none}
+@keyframes popIn{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes bounceY{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}70%{transform:translateY(1px)}}
+
+/* ---------- robot rig ---------- */
+.pose{opacity:0;transition:opacity .17s linear}
+.pose.on{opacity:1}
+.poses{filter:var(--lit,none);transition:filter 1.2s}
+.pop{transform-box:view-box;transform-origin:0 0}
+.pop.go{animation:rPop .42s cubic-bezier(.3,.7,.4,1)}
+@keyframes rPop{0%{transform:none}28%{transform:scale(1.07,.92)}60%{transform:scale(.97,1.04)}100%{transform:none}}
+.eyeplace{transform-box:view-box;transform-origin:0 0;transition:transform .28s cubic-bezier(.3,1.25,.5,1)}
+.eyelook{transition:transform .25s ease-out}
+.eyes{opacity:0;transform:scale(.55);transition:opacity .14s,transform .24s cubic-bezier(.3,1.7,.5,1);transform-box:fill-box;transform-origin:center;fill:#A6F4FF;filter:url(#bEyeGlow)}
+.eyes.ln{fill:none;stroke:#A6F4FF;stroke-width:4.6;stroke-linecap:round}
+.rig[data-eye=n] .e-n,.rig[data-eye=f] .e-f,.rig[data-eye=o] .e-o,.rig[data-eye=d] .e-d,.rig[data-eye=h] .e-h,.rig[data-eye=s] .e-s,.rig[data-eye=w] .e-w{opacity:1;transform:none}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.e-f .eye{animation-duration:3.1s}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%,97%{transform:scaleY(.1)}}
+.e-w path{transform-box:fill-box;transform-origin:center;animation:twk .8s ease-in-out infinite alternate}
+@keyframes twk{to{transform:scale(.78) rotate(14deg)}}
+.float{animation:rFloat 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes rFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.shadow{transform-box:fill-box;transform-origin:center;animation:rShad 3.4s ease-in-out infinite}
+@keyframes rShad{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.86);opacity:.75}}
+.jump{animation:rJump .7s cubic-bezier(.3,.7,.4,1)}
+@keyframes rJump{0%{transform:none}18%{transform:translateY(4px) scale(1.06,.9)}50%{transform:translateY(-40px) scale(.96,1.05)}82%{transform:translateY(0)}90%{transform:translateY(2px) scale(1.05,.95)}100%{transform:none}}
+.zz text{font-family:Nunito;font-weight:900;fill:#8C7FC9;animation:zz 2.6s ease-in-out infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(16px,-24px)}}
+@media(prefers-reduced-motion:reduce){.float,.shadow,.e-w path{animation:none!important}}
+
+.q{font-size:12.5px;font-weight:800;color:#7C6BC4;margin:6px 0 8px;min-height:18px;transition:opacity .2s}
+.q.swap{opacity:0}
+.faces{display:flex;justify-content:space-between;gap:4px}
+.f{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;border-radius:18px;padding:6px 2px 5px;font-size:11.5px;font-weight:900;color:var(--mute);transition:background .25s,color .25s,transform .25s cubic-bezier(.3,1.8,.5,1)}
+.f svg{width:min(52px,100%);height:auto;aspect-ratio:60/44;overflow:visible;transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+.f:hover svg{transform:translateY(-3px) rotate(-3deg)}
+.f.on{background:linear-gradient(160deg,#FFF0F6,#F1ECFF);color:var(--ink);box-shadow:inset 0 0 0 2px #fff,0 8px 16px -10px rgba(179,139,255,.9)}
+.f.on svg{animation:hop .6s cubic-bezier(.3,.7,.4,1)}
+@keyframes hop{0%,100%{transform:none}30%{transform:translateY(2px) scale(1.08,.9)}60%{transform:translateY(-7px) scale(.95,1.06)}}
+.en{display:flex;align-items:center;gap:8px;margin-top:10px}
+.en .lb{font-size:12px;font-weight:900;width:28px}
+.bat{display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--lav);position:relative;box-shadow:inset 0 1px 3px rgba(90,70,170,.18)}
+.bat:after{content:"";position:absolute;right:-6px;top:6px;width:4px;height:8px;border-radius:0 3px 3px 0;background:#E2DAFB}
+.bat i{width:17px;height:14px;border-radius:5px;background:#fff;cursor:pointer;transition:background .3s,transform .25s cubic-bezier(.3,1.8,.5,1)}
+.bat i:hover{transform:scaleY(1.15)}
+.bat i.on{box-shadow:inset 0 3px 0 rgba(255,255,255,.5)}
+.en .tx{font-size:12px;font-weight:800;color:var(--mute);margin-left:6px}
+.hist{display:flex;justify-content:space-between;margin-top:auto;padding-top:9px;border-top:2px dashed var(--line)}
+.hist div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:800;color:var(--mute)}
+.hist div.today{color:var(--ink)}
+.hist svg{width:28px;height:21px;overflow:visible}
+.hist .none{width:24px;height:20px;border-radius:9px;border:2px dashed #DCD3F6}
+</style></head><body>
+<div class="card">
+ <div class="ct"><span id="ic"></span>今天的心情<span class="sp"><span class="tag" id="dt"></span></span></div>
+ <div class="q" id="q">今天感觉怎么样？</div>
+ <div class="faces" id="faces"></div>
+ <div class="en"><span class="lb">精力</span><div class="bat" id="bat"></div><span class="tx" id="ent"></span></div>
+ <div class="hist" id="hist"></div>
+</div>
+<script>window.HB_ENV='web';window.HB_ASSET={"robot_cheer.png": "../img/robot_cheer.webp", "robot_dash.png": "../img/robot_dash.webp", "robot_focus.png": "../img/robot_focus.webp", "robot_idle.png": "../img/robot_idle.webp", "robot_sleep.png": "../img/robot_sleep.webp", "robot_win.png": "../img/robot_win.webp", "slime.png": "../img/slime.webp"};window.HB_PAGES={"home": "43258b9f2509816e9248cc50521f38ca", "compass": "43658b9f25098145b22fd5b3a508ff91", "events": "43658b9f250981fdafcef85b32f54d57", "projects": "43658b9f250981ce93f2e5838e329dfd", "learn": "43658b9f2509811db5e2effc9076f915", "review": "43658b9f25098108b00afea0778bcad3", "data": "07458b9f250983aa832201988ed60ef0", "archive": "43658b9f250981a28e0de35bf1f2f527"};
+/* ===== B kit: shared helpers for every widget (inlined by tools/build_b.py) ===== */
+const $=id=>document.getElementById(id),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp1=v=>Math.max(-1,Math.min(1,v));
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const WEEK=['日','一','二','三','四','五','六'];
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y0)/864e5+1)/7)}
+function dayOfYear(d){return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(d.getFullYear(),0,1))/864e5)+1}
+const weekDays=()=>{const d=new Date(),out=[];for(let i=(d.getDay()+6)%7;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);out.push(dayKey(x))}return out};
+const hashQ=new URLSearchParams(location.hash.slice(1)||window.HB_HASH||''); // HB_HASH: defaults baked in by a build that can't use a URL hash
+// same keys as the pixel widgets (prefix hb2-), so earlier check-ins carry over
+const store={mem:{},get(k,d){try{const v=localStorage.getItem('hb2-'+k);if(v!=null)return JSON.parse(v)}catch(e){}return k in this.mem?this.mem[k]:d},set(k,v){this.mem[k]=v;try{localStorage.setItem('hb2-'+k,JSON.stringify(v))}catch(e){}}};
+function replay(el,cls,ms){el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls);if(ms){clearTimeout(el['_t'+cls]);el['_t'+cls]=setTimeout(()=>el.classList.remove(cls),ms)}}
+// soft chimes (sine), off with store 'sound'=false
+const SFX={c:null,get on(){return store.get('sound',true)},play(notes,type,vol){if(!this.on)return;try{const C=window.AudioContext||window.webkitAudioContext;this.c=this.c||new C();const c=this.c;let t=c.currentTime+.01;
+ notes.forEach(([f,d])=>{if(f){const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.07,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+d*1.6);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d*1.7)}t+=d})}catch(e){}},
+ tap(){this.play([[1180,.05]],'sine',.05)},blip(){this.play([[660,.06],[990,.09]])},coin(){this.play([[988,.07],[1319,.22]],'triangle')},down(){this.play([[520,.08],[390,.12]])},
+ done(){this.play([[523,.1],[659,.1],[784,.1],[1047,.16],[0,.05],[784,.09],[1047,.32]],'triangle')}};
+// widgets on the same Notion page talk to each other (same origin only)
+// BroadcastChannel when the widgets share an origin; otherwise post to every frame on the page
+// (Notion may host each embed in its own sandboxed origin), de-duplicated by message id
+const BUS=(()=>{let ch=null;try{ch=new BroadcastChannel('hb')}catch(e){}const ls=[],seen=new Set(),me=Math.random().toString(36).slice(2);
+ const deliver=d=>{if(!d||!d.__hbbus||seen.has(d.id))return;seen.add(d.id);ls.forEach(f=>f(d.m||{}))};
+ if(ch)ch.onmessage=e=>deliver(e.data);
+ addEventListener('message',e=>deliver(e.data));
+ function walk(w,msg,depth){if(depth>5)return;let n=0;try{n=w.frames.length}catch(e){return}for(let i=0;i<n;i++){let f=null;try{f=w.frames[i]}catch(e){}if(!f)continue;if(f!==window){try{f.postMessage(msg,'*')}catch(e){}}walk(f,msg,depth+1)}}
+ return{send(m){const msg={__hbbus:1,id:me+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),m};seen.add(msg.id);try{ch&&ch.postMessage(msg)}catch(e){}let top=window;try{top=window.top||window}catch(e){}walk(top,msg,0)},on(f){ls.push(f)}}})();
+
+/* shared svg defs */
+document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="bEyeGlow" x="-120%" y="-120%" width="340%" height="340%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="bSoft2" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#6B5BA8" flood-opacity=".26"/></filter>
+<filter id="bGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="bShadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2E2440" stop-opacity=".38"/><stop offset="1" stop-color="#2E2440" stop-opacity="0"/></radialGradient>
+<linearGradient id="bRingG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB3D0"/><stop offset="1" stop-color="#FF6FA5"/></linearGradient>
+<linearGradient id="bRingM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A6F0C6"/><stop offset="1" stop-color="#3DBE84"/></linearGradient>
+<linearGradient id="bRingP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9CCFF"/><stop offset="1" stop-color="#A08BE8"/></linearGradient>
+<linearGradient id="bG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE38A"/><stop offset="1" stop-color="#FFA95C"/></linearGradient>
+<linearGradient id="bG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FD3FF"/><stop offset="1" stop-color="#5B8DEF"/></linearGradient>
+<linearGradient id="bG3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A6F0C6"/><stop offset="1" stop-color="#3DBE84"/></linearGradient>
+<linearGradient id="bG4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2CCFF"/><stop offset="1" stop-color="#9B6CFF"/></linearGradient>
+<linearGradient id="bG5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC9A8"/><stop offset="1" stop-color="#FF7E6B"/></linearGradient>
+<radialGradient id="bSun2" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFBE6"/><stop offset=".55" stop-color="#FFD98A"/><stop offset="1" stop-color="#FFAF5F"/></radialGradient>
+<radialGradient id="bMoon2" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#FFFDF2"/><stop offset=".6" stop-color="#FFF0BF"/><stop offset="1" stop-color="#F2CF7E"/></radialGradient>
+<radialGradient id="bCl2" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#DCD5FF"/></radialGradient>
+<radialGradient id="bCl3" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#E9E6F5"/><stop offset="1" stop-color="#A9A3C6"/></radialGradient>
+<radialGradient id="bTom" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFD0CC"/><stop offset=".45" stop-color="#FF7B72"/><stop offset="1" stop-color="#E0443E"/></radialGradient>
+<linearGradient id="bFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF7A45"/><stop offset=".55" stop-color="#FFB443"/><stop offset="1" stop-color="#FFE58A"/></linearGradient>
+<linearGradient id="bFlameIn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE58A"/><stop offset="1" stop-color="#FFFBEA"/></linearGradient>
+<linearGradient id="bFlameB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5B6CFF"/><stop offset=".55" stop-color="#6FC8FF"/><stop offset="1" stop-color="#C9F3FF"/></linearGradient>
+<linearGradient id="bVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3656"/><stop offset="1" stop-color="#14121F"/></linearGradient>
+</defs></svg>`);
+
+/* small glossy title icons */
+const TICON={
+ cal:'<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="5" fill="url(#bCl2)" filter="url(#bSoft2)"/><path d="M3 10 V9 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 v1z" fill="url(#bRingG)"/><rect x="7.5" y="2.5" width="2.4" height="5" rx="1.2" fill="#B38BFF"/><rect x="14.1" y="2.5" width="2.4" height="5" rx="1.2" fill="#B38BFF"/><circle cx="12" cy="15.5" r="2.4" fill="#FF9EC0"/></svg>',
+ wx:'<svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6" fill="url(#bSun2)"/><g filter="url(#bSoft2)"><circle cx="10" cy="16" r="4" fill="url(#bCl2)"/><circle cx="15" cy="14" r="5" fill="url(#bCl2)"/><rect x="7" y="15" width="14" height="5" rx="2.5" fill="url(#bCl2)"/></g></svg>',
+ time:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#ECE6FF" stroke-width="3.4"/><path d="M12 3 a9 9 0 0 1 8.6 11.7" fill="none" stroke="url(#bG4)" stroke-width="3.4" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="#B38BFF"/></svg>',
+ tomato:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8" fill="url(#bTom)" filter="url(#bSoft2)"/><path d="M8 6.5 q2.4 1 4 -1.5 q1.6 2.5 4 1.5 q-1.4 2.4 -4 2 q-2.6 .4 -4 -2z" fill="#4FC26A"/><ellipse cx="9" cy="10.5" rx="2.2" ry="1.2" fill="#fff" opacity=".6" transform="rotate(-28 9 10.5)"/></svg>',
+ heart:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 21 L3.6 12.6 a5 5 0 0 1 8.4 -6.4 a5 5 0 0 1 8.4 6.4z" fill="url(#bRingG)" filter="url(#bSoft2)"/><ellipse cx="8" cy="9" rx="2" ry="1.3" fill="#fff" opacity=".7"/></svg>',
+ flame:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2.5 C14 7 19 9 19 14.5 a7 7 0 0 1 -14 0 C5 11 7.5 9.5 8.5 7 C9.5 9.5 11 10 11 10 C11 7 11.5 5 12 2.5z" fill="url(#bFlame)" filter="url(#bSoft2)"/><path d="M12 12 c1.5 2 3 3 3 5 a3 3 0 0 1 -6 0 c0 -2 1.6 -2.6 3 -5z" fill="url(#bFlameIn)"/></svg>'};
+
+/* ===== robot rig: rendered poses + code-drawn eyes ===== */
+const IMG='../img/',ENV=window.HB_ENV||'',ASSET=window.HB_ASSET||{},A=n=>ASSET[n]||IMG+n; // the Notion build inlines images into HB_ASSET
+// Notion sizes an HTML block from its content, so a widget that fills 100% of the frame never settles on a height.
+// There the page gets a fixed height instead (HB_NH: pixels, or a function of the frame width).
+if(ENV==='notion'&&window.HB_NH){const de=document.documentElement;de.classList.add('nt');
+ const fit=()=>{const h=typeof HB_NH==='function'?HB_NH(innerWidth):HB_NH;de.style.setProperty('--nh',Math.round(h)+'px')};fit();addEventListener('resize',fit)}
+const RS=.34,RVW=96.6,RVH=55.1;
+const POSE={idle:{w:472,h:692,b:664,tx:236,vc:[.5289,.3443],vb:[.2013,.224,.803,.4581],vr:-5.4},
+ cheer:{w:612,h:684,b:655,tx:323,vc:[.5122,.328],vb:[.2794,.212,.7173,.443],vr:-11.8},
+ dash:{w:580,h:640,b:613,tx:271,vc:[.7028,.3611],vb:[.5172,.225,.881,.4953],vr:13.6},
+ sleep:{w:464,h:660,b:632,tx:203,vc:[.5952,.3899],vb:[.3297,.2652,.8621,.5167],vr:.3},
+ focus:{w:468,h:688,b:660,tx:243,vc:[.5368,.3689],vb:[.2821,.25,.7885,.4956],vr:-4.5},
+ win:{w:536,h:688,b:661,tx:316,vc:[.5727,.345],vb:[.3004,.2093,.7966,.4564],vr:2.4}};
+const EYES=`<g class="eyes e-n"><rect class="eye" x="-28" y="-12" width="14" height="24" rx="7"/><rect class="eye" x="14" y="-12" width="14" height="24" rx="7"/></g>
+<g class="eyes e-f"><rect class="eye" x="-23" y="-1" width="13" height="12" rx="6"/><rect class="eye" x="17" y="-1" width="13" height="12" rx="6"/></g>
+<g class="eyes e-o"><circle class="eye" cx="-21" cy="0" r="10.5"/><circle class="eye" cx="21" cy="0" r="10.5"/></g>
+<g class="eyes e-d"><path d="M-30 -8 L-12 -2 V8 a5 5 0 0 1 -5 5 H-25 a5 5 0 0 1 -5 -5Z"/><path d="M30 -8 L12 -2 V8 a5 5 0 0 0 5 5 H25 a5 5 0 0 0 5 -5Z"/></g>
+<g class="eyes e-h ln"><path d="M-29 4 q8 -13 16 0"/><path d="M13 4 q8 -13 16 0"/></g>
+<g class="eyes e-s ln"><path d="M-28 1 q7 5 14 0"/><path d="M14 1 q7 5 14 0"/></g>
+<g class="eyes e-w"><path d="M-21 -14 Q-19 -2 -7 0 Q-19 2 -21 14 Q-23 2 -35 0 Q-23 -2 -21 -14Z"/><path d="M21 -14 Q23 -2 35 0 Q23 2 21 14 Q19 2 7 0 Q19 -2 21 -14Z"/></g>`;
+function makeRig(g,only){
+ const names=only||Object.keys(POSE);let s='<g class="pop"><g class="poses">';
+ for(const n of names){const p=POSE[n];s+=`<image class="pose" data-p="${n}" href="${A(`robot_${n}.png`)}" x="${(-p.tx*RS).toFixed(1)}" y="${(-p.b*RS).toFixed(1)}" width="${(p.w*RS).toFixed(1)}" height="${(p.h*RS).toFixed(1)}"/>`}
+ g.innerHTML=s+'</g><g class="eyeplace"><g class="eyelook">'+EYES+'</g></g></g>';
+ const imgs={};$$('.pose',g).forEach(i=>imgs[i.dataset.p]=i);
+ const place=g.querySelector('.eyeplace'),look=g.querySelector('.eyelook'),pop=g.querySelector('.pop');let pose=null,eye=g.dataset.eye;
+ function placeEyes(n,instant){const p=POSE[n],ex=(p.vc[0]*p.w-p.tx)*RS,ey=(p.vc[1]*p.h-p.b)*RS,sx=(p.vb[2]-p.vb[0])*p.w*RS/RVW,sy=Math.min(1.08,(p.vb[3]-p.vb[1])*p.h*RS/RVH);
+  if(instant)place.style.transition='none';
+  place.style.transform=`translate(${ex.toFixed(1)}px,${ey.toFixed(1)}px) rotate(${(p.vr*.8).toFixed(1)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+  if(instant){void place.getBoundingClientRect();place.style.transition=''}}
+ function set(n,e){if(e&&e!==eye){eye=e;g.dataset.eye=e}
+  if(n&&n!==pose&&imgs[n]){const first=!pose;if(pose)imgs[pose].classList.remove('on');imgs[n].classList.add('on');pose=n;g.dataset.pose=n;placeEyes(n,first);
+   if(!first){pop.classList.remove('go');void pop.getBoundingClientRect();pop.classList.add('go')}}}
+ for(const n of names){const i=new Image();i.src=A(`robot_${n}.png`)}
+ return{set,look:(x,y)=>{look.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`},get pose(){return pose},get eye(){return eye}}}
+
+/* effects */
+function confetti(host,n,dy){const cols=['#FF9EC0','#FFD24D','#B38BFF','#8BE0B5','#9FD3FF','#FF6FA5'];for(let i=0;i<(n||20);i++){const c=document.createElement('i');c.className='conf';c.style.left=rnd(10,90)+'%';c.style.background=cols[i%cols.length];
+ c.style.setProperty('--dx',rnd(-60,60).toFixed(0)+'px');c.style.setProperty('--r',rnd(-540,540).toFixed(0)+'deg');if(dy)c.style.setProperty('--dy',Math.max(40,dy-24)+'px');c.style.animationDelay=(i*25)+'ms';host.appendChild(c);setTimeout(()=>c.remove(),2200)}}
+function fxAt(host,html,x,y,cls){const s=document.createElement('div');s.className='fx '+(cls||'');s.innerHTML=html;s.style.left=x+'px';s.style.top=y+'px';host.appendChild(s);setTimeout(()=>s.remove(),1700)}
+function bubbleSay(el,text,ms){el.textContent=text;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),ms||2200)}
+
+(()=>{
+$('ic').innerHTML=TICON.heart;
+const NAMES=['很糟','低落','一般','不错','超好'],ECOL=['#8FB8FF','#B3C6FF','#A6F4FF','#A6F4FF','#FF9EC0'];
+const ENC=['#FF8A8A','#FFB86B','#FFE07A','#9BE3B8','#3DBE84'],ENN=['没电了','有点累','还行','挺足','满格'];
+const SAY=['抱抱，今天少安排点，先照顾好自己','有点低落也没关系，做一件小事就好','平平稳稳也挺好','状态不错，适合打一只怪','超好！今天去打一只大怪吧'];
+// the five moods drawn as the robot's own visor
+function face(lv){const c=ECOL[lv];let e='';
+ if(lv===0)e=`<g fill="${c}"><rect x="-17" y="-7" width="8" height="12" rx="4" transform="rotate(18 -13 -1)"/><rect x="9" y="-7" width="8" height="12" rx="4" transform="rotate(-18 13 -1)"/></g><path d="M-14 7 q2.6 4 0 6.4 q-2.6 -2.4 0 -6.4z" fill="#9FD3FF"/>`;
+ else if(lv===1)e=`<g fill="${c}"><rect x="-17" y="-1" width="9" height="6" rx="3"/><rect x="8" y="-1" width="9" height="6" rx="3"/></g>`;
+ else if(lv===2)e=`<g fill="${c}"><rect x="-16" y="-6" width="8" height="12" rx="4" class="eye"/><rect x="8" y="-6" width="8" height="12" rx="4" class="eye"/></g>`;
+ else if(lv===3)e=`<g fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round"><path d="M-17 2 q4.5 -8 9 0"/><path d="M8 2 q4.5 -8 9 0"/></g>`;
+ else e=`<g fill="${c}"><path d="M-12.5 6 L-18 0.5 a3.2 3.2 0 0 1 5.5 -3.6 a3.2 3.2 0 0 1 5.5 3.6z"/><path d="M12.5 6 L7 0.5 a3.2 3.2 0 0 1 5.5 -3.6 a3.2 3.2 0 0 1 5.5 3.6z"/></g>`;
+ const blush=lv>=3?'<ellipse cx="-19" cy="8" rx="4" ry="2.2" fill="#FF9EC0" opacity=".55"/><ellipse cx="19" cy="8" rx="4" ry="2.2" fill="#FF9EC0" opacity=".55"/>':'';
+ return `<svg viewBox="-30 -22 60 44"><rect x="-29" y="-21" width="58" height="42" rx="19" fill="#fff" stroke="#E6E0F7" stroke-width="1.5"/><rect x="-25" y="-17" width="50" height="34" rx="15" fill="url(#bVisor)"/><path d="M-20 -11 q6 -5 16 -5" stroke="#fff" stroke-opacity=".22" stroke-width="3" fill="none" stroke-linecap="round"/>${blush}<g filter="url(#bEyeGlow)">${e}</g></svg>`}
+if(store.get('mood',null)==null&&hashQ.get('seed')){const m={},v=[[3,3],[2,2],[4,4],[1,1],[3,2],[2,3]];v.forEach((p,i)=>{const d=new Date();d.setDate(d.getDate()-(i+1));m[dayKey(d)]={m:p[0],e:p[1]}});store.set('mood',m)}
+const data=store.get('mood',{}),k=dayKey();
+function setQ(t){const q=$('q');if(q.textContent===t)return;q.classList.add('swap');setTimeout(()=>{q.textContent=t;q.classList.remove('swap')},170)}
+function paint(){const cur=data[k]||{};
+ $('faces').innerHTML=NAMES.map((n,i)=>`<button class="f${cur.m===i?' on':''}" data-i="${i}" aria-label="${n}">${face(i)}<span>${n}</span></button>`).join('');
+ $$('.f').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;data[k]=Object.assign({},data[k],{m:i});store.set('mood',data);SFX.tap();paint();BUS.send({type:'mood',m:i})});
+ setQ(cur.m!=null?SAY[cur.m]:'今天感觉怎么样？');
+ $('bat').innerHTML=ENN.map((n,i)=>{const on=cur.e!=null&&i<=cur.e;return`<i class="${on?'on':''}" data-i="${i}" title="${n}" style="${on?'background:'+ENC[cur.e]:''}"></i>`}).join('');
+ $$('#bat i').forEach(c=>c.onclick=()=>{data[k]=Object.assign({},data[k],{e:+c.dataset.i});store.set('mood',data);SFX.tap();paint()});
+ $('ent').textContent=cur.e!=null?ENN[cur.e]:'点格子记精力';
+ let h='';for(let j=6;j>=0;j--){const d=new Date();d.setDate(d.getDate()-j);const m=data[dayKey(d)]&&data[dayKey(d)].m;
+  h+=`<div class="${j===0?'today':''}">${m!=null?face(m):'<span class="none"></span>'}<span>${j===0?'今天':'周'+WEEK[d.getDay()]}</span></div>`}
+ $('hist').innerHTML=h;
+ const d=new Date();$('dt').textContent=(d.getMonth()+1)+'/'+d.getDate()}
+paint();setInterval(()=>{if(dayKey()!==k)location.reload()},60e3);
+})();
+</script></body></html>
