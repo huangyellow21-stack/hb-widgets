@@ -83,7 +83,7 @@ button{cursor:pointer}
 .st{font-size:12.5px;font-weight:800;color:#7C6BC4;margin-top:6px}
 .st.warn{color:#FF6F8E}
 .act{display:flex;align-items:center;gap:10px;margin-top:10px}
-.grid{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:auto;padding-top:10px;border-top:2px dashed var(--line)}
+.grid{display:grid;grid-template-columns:repeat(14,minmax(0,30px));justify-content:space-between;gap:4px;margin-top:auto;padding-top:10px;border-top:2px dashed var(--line)}
 .grid i{aspect-ratio:1;border-radius:5px;background:#F1ECFF;min-width:0;transition:background .3s,transform .3s cubic-bezier(.3,1.8,.5,1)}
 .grid i.on{background:linear-gradient(160deg,#FFD27A,#FF8A5B);box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
 .grid i.blue.on{background:linear-gradient(160deg,#9FE4FF,#5B8DEF)}
