@@ -98,7 +98,8 @@ button{cursor:pointer}
 .tip.on{opacity:1;transform:none}
 .tip .s{color:#FF6FA5;font-family:Nunito,sans-serif}
 .empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--mute);font-weight:800;font-size:12.5px;line-height:1.7}
-@media(max-width:380px){.rd{max-height:180px}.big b{font-size:32px}.spark{display:none}}
+/* 窄栏（Notion 分栏里只有 300~440px 宽）：雷达在上、数字在下，曲线让位 */
+@media(max-width:440px){.wrap{flex-direction:column;gap:6px}.rd{flex:1 1 0;height:auto;width:100%;min-height:0;max-height:none}.side{flex:0 0 auto;gap:5px}.big b{font-size:28px}.big .of{font-size:13px;padding-bottom:2px}.big .pc{padding-bottom:2px}.spark,.line.g{display:none}}
 @media(max-height:250px){.spark,.chips{display:none}}
 </style></head><body>
 <div class="card" id="card">
@@ -243,7 +244,7 @@ if(hist.length){const w=200,h=40,vs=hist.map(o=>o.v),lo=Math.min(...vs),hi=Math.
  xs=hist.map((o,i)=>hist.length===1?w/2:i*w/(hist.length-1)),ys=hist.map(o=>h-4-(o.v-lo)/span*(h-14));
  const d=xs.map((x,i)=>(i?'L':'M')+x.toFixed(1)+' '+ys[i].toFixed(1)).join(' ');
  const dv=hist.length>1?vs[vs.length-1]-vs[0]:0;
- spark=`<div class="line">成长 <b>${dv>0?'+'+dv:dv}</b> · ${hist[0].d.slice(5).replace('-','/')} → ${hist[hist.length-1].d.slice(5).replace('-','/')}</div><svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path class="ar" d="${d} L${xs[xs.length-1].toFixed(1)} ${h} L${xs[0].toFixed(1)} ${h}Z"/><path class="ln" d="${d}"/>${xs.map((x,i)=>`<circle class="d" cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="3"/>`).join('')}</svg>`}
+ spark=`<div class="line g">成长 <b>${dv>0?'+'+dv:dv}</b> · ${hist[0].d.slice(5).replace('-','/')} → ${hist[hist.length-1].d.slice(5).replace('-','/')}</div><svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path class="ar" d="${d} L${xs[xs.length-1].toFixed(1)} ${h} L${xs[0].toFixed(1)} ${h}Z"/><path class="ln" d="${d}"/>${xs.map((x,i)=>`<circle class="d" cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="3"/>`).join('')}</svg>`}
 const keys=(hashQ.get('k')||'').split('|').filter(Boolean);
 $('wrap').innerHTML=`<svg class="rd" id="rd" viewBox="0 0 ${W} ${H}">${g}</svg><div class="side">
  <div class="big"><b class="num" id="tv">0</b><span class="of num">/ ${tt||224}</span><span class="pc num">${pct}%</span></div>
