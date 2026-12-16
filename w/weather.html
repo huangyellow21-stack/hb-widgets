@@ -105,7 +105,7 @@ body{display:flex;flex-direction:column;padding-bottom:4px}
 .row .fc{display:none;margin:4px 0 3px 6px}
 .row.open .fc{display:flex;animation:cardIn .35s cubic-bezier(.3,1.5,.5,1) both}
 /* 4+ cities: two compact tiles per line, the open city spans the full width */
-.rows.grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row dense;align-content:start}
+.rows.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;align-content:start}
 .rows.grid .row.open{grid-column:1/-1}
 .rows.grid .row:not(.open) .rt span{display:none}
 .rows.grid .row:not(.open) .rt .num{font-size:20px}
