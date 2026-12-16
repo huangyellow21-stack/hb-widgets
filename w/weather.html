@@ -76,16 +76,41 @@ body{display:flex;flex-direction:column;padding-bottom:4px}
 .fc div{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;background:linear-gradient(180deg,#F1ECFF,#E9E2FF);border-radius:14px;padding:3px 2px 4px;font-size:11px;font-weight:800;color:#8E84B8;box-shadow:inset 0 1px 0 #fff}
 .fc svg{width:32px;height:24px;overflow:visible}
 .fc b{font-family:Nunito;font-size:12.5px;color:var(--ink)}
-/* add card */
-.add.slim{flex:0 0 58px;min-width:58px;max-width:58px;padding:0;cursor:pointer;align-items:center;justify-content:center;gap:8px;color:#9C8BDB;transition:background .2s}
-.add.slim:hover{background:linear-gradient(180deg,#FFF6FA,#F1ECFF);color:#7C6BC4}
-.add .plus{display:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--pink2),var(--vio));color:#fff;font-size:22px;font-weight:900;line-height:34px;text-align:center;box-shadow:0 6px 12px -6px rgba(179,139,255,.9)}
-.add .vt{display:none;writing-mode:vertical-rl;letter-spacing:.25em;font-size:12px;font-weight:900}
-.add.slim .plus,.add.slim .vt{display:block}
-.add.slim .form{display:none}
-.form{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
-.form input{font-size:13px;font-weight:800;border:0;background:var(--lav2);border-radius:12px;padding:9px 12px;outline:none;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s;width:100%}
-.form input:focus{box-shadow:inset 0 0 0 2px #CDBDFF}
+/* add trigger: slim column beside the cards, or a big tile when there are no cities yet */
+.add{cursor:pointer;align-items:center;justify-content:center;gap:10px;color:#9C8BDB;transition:background .2s}
+.add:hover{background:linear-gradient(180deg,#FFF6FA,#F1ECFF);color:#7C6BC4}
+.wrap>.add.slim{flex:0 0 58px;min-width:58px;max-width:58px;padding:0}
+.wrap>.add.big{flex:1 1 auto;max-width:none}
+.add .plus{display:block;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--pink2),var(--vio));color:#fff;font-size:22px;font-weight:900;line-height:34px;text-align:center;box-shadow:0 6px 12px -6px rgba(179,139,255,.9);transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
+.add:hover .plus{transform:scale(1.1) rotate(90deg)}
+.add .vt{display:block;font-size:13px;font-weight:900;letter-spacing:.1em}
+.add.slim .vt{writing-mode:vertical-rl;letter-spacing:.25em;font-size:12px}
+/* list mode: too narrow for side-by-side cards, so every city becomes a row on one board */
+.wrap.list{overflow:hidden}
+.wrap>.board{flex:1 1 auto;max-width:none;min-height:0;padding:12px 10px 10px}
+.board .ct{padding:0 6px 8px}
+.rows{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;padding:1px}
+.row{flex:none;border-radius:16px;background:linear-gradient(180deg,#FCFBFF,#F4F0FF);box-shadow:0 0 0 1px var(--line),inset 0 1px 0 #fff;padding:5px 8px 5px 4px;cursor:pointer;transition:background .2s;animation:cardIn .45s cubic-bezier(.3,1.5,.5,1) both}
+.row:hover{background:linear-gradient(135deg,#FFF3F8,#F1ECFF)}
+.rh{display:flex;align-items:center;gap:6px;min-width:0}
+.rh .wx{width:48px;height:40px}
+.rn{flex:1;min-width:0}
+.rn b{display:block;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rn span,.rt span{display:block;font-size:11.5px;font-weight:800;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt{flex:none;text-align:right}
+.rt .num{font-size:24px;line-height:1.05}
+.row .x{flex:none;opacity:0}
+.row:hover .x,.row .x.sure{opacity:1}
+@media(hover:none){.row .x{opacity:1}}
+.row .fc{display:none;margin:4px 0 3px 6px}
+.row.open .fc{display:flex;animation:cardIn .35s cubic-bezier(.3,1.5,.5,1) both}
+.ib{border:0;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--pink2),var(--vio));color:#fff;font-size:18px;font-weight:900;line-height:26px;box-shadow:0 6px 12px -6px rgba(179,139,255,.9);transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
+.ib:hover{transform:scale(1.1) rotate(90deg)}
+/* add panel covers the whole widget so the search results are never cut off */
+.ov{position:absolute;inset:6px 6px 4px;z-index:30;height:auto;gap:8px;animation:ovIn .3s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes ovIn{0%{opacity:0;transform:translateY(8px) scale(.97)}100%{opacity:1;transform:none}}
+.ov input{font-size:13px;font-weight:800;border:0;background:var(--lav2);border-radius:12px;padding:9px 12px;outline:none;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s;width:100%;user-select:text}
+.ov input:focus{box-shadow:inset 0 0 0 2px #CDBDFF}
 .res{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0;flex:1}
 .res button{text-align:left;font-size:12px;font-weight:800;background:#fff;border:0;border-radius:10px;padding:6px 9px;box-shadow:0 0 0 1px var(--line)}
 .res button:hover{background:linear-gradient(135deg,#FFF0F6,#F1ECFF)}
@@ -251,19 +276,21 @@ async function load(c,force){const cached=store.get(key(c),null);if(cached&&!for
  try{const u='https://api.open-meteo.com/v1/forecast?latitude='+c.lat+'&longitude='+c.lon+'&current=temperature_2m,apparent_temperature,weather_code,is_day,relative_humidity_2m,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4';
   const r=await fetch(u);if(!r.ok)throw 0;const d=await r.json(),v={t:Date.now(),d};store.set(key(c),v);return v}catch(e){return cached&&cached.d?Object.assign({stale:true},cached):null}}
 const T=v=>Math.round(v)+'°';
+function fcHtml(dl){let h='';for(let j=1;j<4&&j<dl.time.length;j++){const dd=new Date(dl.time[j]+'T12:00');h+=`<div><span>周${WEEK[dd.getDay()]}</span>${wxIcon(dl.weather_code[j],1,true)}<b>${Math.round(dl.temperature_2m_max[j])}°/${Math.round(dl.temperature_2m_min[j])}°</b></div>`}return h}
+// first click arms, second click within 2.5 s deletes
+function armDelete(x,el,c){let armed=0;x.onclick=e=>{e.stopPropagation();if(!armed){armed=1;x.textContent='删除？';x.classList.add('sure');setTimeout(()=>{armed=0;x.textContent='×';x.classList.remove('sure')},2500);return}
+ el.style.transition='transform .3s,opacity .3s';el.style.transform='scale(.9)';el.style.opacity='0';SFX.down();setTimeout(()=>{const i=cities.indexOf(c);cities.splice(i,1);if(openIdx>=i)openIdx=Math.max(0,openIdx-1);store.set('cities',cities);render()},280)}}
 function card(c,force,i){const el=document.createElement('div');el.className='card city';el.style.animationDelay=(i*70)+'ms';
  el.innerHTML=`<div class="ct"><span class="nm"></span><span class="sp"><button class="x" title="删掉这张卡">×</button></span></div><div class="top">${wxIcon(null,1)}<div><div class="temp num">--</div><div class="cond">加载中…</div></div></div><div class="meta"></div><div class="fc"></div>`;
  el.querySelector('.nm').textContent=c.name;
- const x=el.querySelector('.x');let armed=0;x.onclick=()=>{if(!armed){armed=1;x.textContent='删除？';x.classList.add('sure');setTimeout(()=>{armed=0;x.textContent='×';x.classList.remove('sure')},2500);return}
-  el.style.transition='transform .3s,opacity .3s';el.style.transform='scale(.9)';el.style.opacity='0';SFX.down();setTimeout(()=>{cities.splice(cities.indexOf(c),1);store.set('cities',cities);render()},280)};
+ armDelete(el.querySelector('.x'),el,c);
  if(LINK||!hasXY(c)){linkCard(el,c,false);return el}
  load(c,force).then(v=>{const cond=el.querySelector('.cond');if(!v){linkCard(el,c,true);return}
   const cur=v.d.current,dl=v.d.daily;el.querySelector('.wx').outerHTML=wxIcon(cur.weather_code,cur.is_day);
   el.querySelector('.temp').textContent=T(cur.temperature_2m);cond.textContent=(CN[cur.weather_code]||'—')+(cur.apparent_temperature!=null?' · 体感 '+T(cur.apparent_temperature):'')+(v.stale?' · 旧数据':'');
   const bf=[1,6,12,20,29,39,50,62,75,89,103,118].filter(w=>cur.wind_speed_10m>=w).length;
   el.querySelector('.meta').textContent=T(dl.temperature_2m_min[0])+' ~ '+T(dl.temperature_2m_max[0])+' · 湿度 '+cur.relative_humidity_2m+'% · 风 '+bf+' 级';
-  let h='';for(let j=1;j<4&&j<dl.time.length;j++){const dd=new Date(dl.time[j]+'T12:00');h+=`<div><span>周${WEEK[dd.getDay()]}</span>${wxIcon(dl.weather_code[j],1,true)}<b>${Math.round(dl.temperature_2m_max[j])}°/${Math.round(dl.temperature_2m_min[j])}°</b></div>`}
-  el.querySelector('.fc').innerHTML=h;foot()});
+  el.querySelector('.fc').innerHTML=fcHtml(dl);foot()});
  return el}
 // 中文城市名常常只匹配到同名村镇（如「厦门」「佛山」），所以同时查「XX市」，地级以上城市排前面
 const GEO='https://geocoding-api.open-meteo.com/v1/search?count=10&language=zh&format=json&name=',GRANK={PPLC:0,PCLS:1,PPLA:1,PPLA2:2,PPLA3:3};
@@ -279,28 +306,60 @@ function local(q){const n=q.replace(/\s+/g,'').replace(/(市|地区|自治州|�
  CITY.forEach(([name,p,lat,lon])=>{const s=name===n?0:name.startsWith(n)?1:name.includes(n)?2:p.startsWith(n)?3:9;if(s<9)hit.push({s,name,admin1:p===name?'':p,country:'中国',latitude:lat,longitude:lon})});
  return hit.sort((a,b)=>a.s-b.s).slice(0,6)}
 const near=(a,b)=>Math.abs(a.latitude-b.latitude)<.2&&Math.abs(a.longitude-b.longitude)<.2;
-function addCard(){const el=document.createElement('div');el.className='card add'+(cities.length?' slim':'');
- el.innerHTML=`<span class="plus">+</span><span class="vt">添加城市</span><div class="form"><div class="ct">＋ 添加城市</div><input placeholder="输入城市，例如 成都" maxlength="30"><div class="res"></div><div class="mute">只用你填的城市，不定位</div></div>`;
+let openIdx=0,listMode=null;
+function addCard(){const el=document.createElement('div');el.className='card add '+(cities.length?'slim':'big');
+ el.innerHTML=`<span class="plus">+</span><span class="vt">${cities.length?'添加城市':'添加第一个城市'}</span>`;
+ el.onclick=()=>{SFX.tap();openAdd()};return el}
+function openAdd(){if(document.querySelector('.ov'))return;const el=document.createElement('div');el.className='card ov';
+ el.innerHTML=`<div class="ct">＋ 添加城市<span class="sp"><button class="x" title="关闭">×</button></span></div><input placeholder="输入城市，例如 厦门、佛山" maxlength="30"><div class="res"></div><div class="mute">只用你填的城市，不定位 · Esc 关闭</div>`;
+ document.body.appendChild(el);
  const inp=el.querySelector('input'),res=el.querySelector('.res');let tm=0,seq=0;
- const addName=q=>{cities.push({name:q,lat:null,lon:null});store.set('cities',cities);SFX.coin();render()};
+ const close=()=>{seq++;el.remove()};
+ el.querySelector('.x').onclick=()=>{SFX.tap();close()};
+ const pick=c=>{const dup=cities.findIndex(o=>o.name===c.name||(hasXY(o)&&hasXY(c)&&Math.abs(o.lat-c.lat)<.2&&Math.abs(o.lon-c.lon)<.2));
+  if(dup<0){cities.push(c);store.set('cities',cities);SFX.coin();openIdx=cities.length-1}else{SFX.tap();openIdx=dup}close();render()};
  const search=async()=>{const q=inp.value.trim();if(!q){res.innerHTML='';return}
-  if(LINK){res.innerHTML='';const b=document.createElement('button');b.textContent='＋ 添加「'+q+'」';b.onclick=()=>addName(q);res.appendChild(b);return}
+  if(LINK){res.innerHTML='';const b=document.createElement('button');b.textContent='＋ 添加「'+q+'」';b.onclick=()=>pick({name:q,lat:null,lon:null});res.appendChild(b);return}
   const my=++seq,loc=local(q);
   const show=list=>{if(my!==seq)return;res.innerHTML='';
-   list.forEach(it=>{const b=document.createElement('button');b.textContent=[it.name,it.admin1,it.country].filter(Boolean).join(' · ');b.onclick=()=>{cities.push({name:it.name,lat:it.latitude,lon:it.longitude});store.set('cities',cities);SFX.coin();render()};res.appendChild(b)})};
+   list.forEach(it=>{const b=document.createElement('button');b.textContent=[it.name,it.admin1,it.country].filter(Boolean).join(' · ');b.onclick=()=>pick({name:it.name,lat:it.latitude,lon:it.longitude});res.appendChild(b)})};
   if(loc.length)show(loc);else res.innerHTML='<span class="mute">查找中…</span>';
   try{let api=await geo(q);if(loc.length)api=api.filter(it=>it.country_code!=='CN'||GRANK[it.feature_code]!=null);
    const list=loc.concat(api.filter(it=>!loc.some(l=>near(l,it)))).slice(0,6);
    if(!list.length){if(my===seq)res.innerHTML='<span class="mute">没找到，换个写法试试</span>';return}show(list)}
   catch(e){if(!loc.length&&my===seq)res.innerHTML='<span class="mute">暂时查不到，稍后再试</span>'}};
- el.onclick=e=>{if(!el.classList.contains('slim'))return;el.classList.remove('slim');SFX.tap();setTimeout(()=>inp.focus(),0)};
- inp.onblur=()=>{setTimeout(()=>{if(!inp.value.trim()&&cities.length&&!el.contains(document.activeElement))el.classList.add('slim')},200)};
- inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(search,450)};inp.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(tm);if(LINK&&inp.value.trim()){addName(inp.value.trim());return}search()}if(e.key==='Escape'){inp.value='';inp.blur()}};
+ inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(search,350)};
+ inp.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(tm);const first=res.querySelector('button');if(first&&res.dataset.q===inp.value.trim()){first.click();return}if(LINK&&inp.value.trim()){pick({name:inp.value.trim(),lat:null,lon:null});return}res.dataset.q=inp.value.trim();search()}if(e.key==='Escape')close()};
+ setTimeout(()=>inp.focus(),0)}
+function board(force){const el=document.createElement('div');el.className='card board';
+ el.innerHTML=`<div class="ct">🌤️ 天气<span class="tag">${cities.length} 个城市</span><span class="sp"><button class="ib" title="添加城市">+</button></span></div><div class="rows"></div>`;
+ el.querySelector('.ib').onclick=()=>{SFX.tap();openAdd()};
+ const rows=el.querySelector('.rows');cities.forEach((c,i)=>rows.appendChild(row(c,force,i)));
+ setTimeout(()=>{const o=rows.querySelector('.row.open');o&&o.scrollIntoView({block:'nearest'})},60);return el}
+function row(c,force,i){const el=document.createElement('div');el.className='row'+(i===openIdx?' open':'');el.style.animationDelay=(i*60)+'ms';
+ el.innerHTML=`<div class="rh">${wxIcon(null,1,true)}<div class="rn"><b></b><span>加载中…</span></div><div class="rt"><div class="num">--</div><span></span></div><button class="x" title="删掉这个城市">×</button></div><div class="fc"></div>`;
+ el.querySelector('.rn b').textContent=c.name;armDelete(el.querySelector('.x'),el,c);
+ const sub=el.querySelector('.rn span'),tp=el.querySelector('.rt .num'),rg=el.querySelector('.rt span');
+ const asLink=failed=>{const h=new Date().getHours();el.querySelector('.rh .wx').outerHTML=wxIcon(2,h>=6&&h<18,true);el.classList.remove('open');
+  sub.textContent=failed?'暂时连不上，点这里去必应看':'点这里在新标签页看天气';tp.textContent='↗';rg.textContent='';
+  el.title='在新标签页看 '+c.name+' 的天气';el.onclick=e=>{if(e.target.closest('.x'))return;SFX.tap();window.open(wxUrl(c),'_blank')}};
+ if(LINK||!hasXY(c)){asLink(false);return el}
+ el.onclick=e=>{if(e.target.closest('.x'))return;SFX.tap();const was=el.classList.contains('open');
+  el.parentNode.querySelectorAll('.row.open').forEach(r=>r.classList.remove('open'));if(!was){el.classList.add('open');openIdx=i}else openIdx=-1};
+ load(c,force).then(v=>{if(!v){asLink(true);return}const cur=v.d.current,dl=v.d.daily;
+  el.querySelector('.rh .wx').outerHTML=wxIcon(cur.weather_code,cur.is_day,true);
+  tp.textContent=T(cur.temperature_2m);sub.textContent=(CN[cur.weather_code]||'—')+(cur.apparent_temperature!=null?' · 体感 '+T(cur.apparent_temperature):'')+(v.stale?' · 旧数据':'');
+  rg.textContent=T(dl.temperature_2m_min[0])+' ~ '+T(dl.temperature_2m_max[0]);
+  el.querySelector('.fc').innerHTML=fcHtml(dl);foot()});
  return el}
 function foot(){const ts=cities.map(c=>store.get(key(c),null)).filter(Boolean).map(v=>v.t);const t=ts.length?new Date(Math.min(...ts)):null;
  if(LINK){$('foot').textContent='Notion 不让小组件联网 · 点卡片看天气 · 只用你填的城市';return}
  $('foot').textContent='天气来自 Open-Meteo'+(t?' · 更新于 '+pad(t.getHours())+':'+pad(t.getMinutes()):'')+' · 只用你填的城市，不定位'}
-function render(force){const w=$('wrap');w.innerHTML='';cities.forEach((c,i)=>w.appendChild(card(c,force,i)));w.appendChild(addCard());foot()}
+// side-by-side cards only when every city gets at least a 196px card; otherwise one board with a row per city
+const wantList=()=>{const n=cities.length;if(n<2)return false;const W=$('wrap').clientWidth||innerWidth;return n*196+(n-1)*12+12+58>W};
+function render(force){const w=$('wrap');w.innerHTML='';listMode=wantList();w.classList.toggle('list',listMode);
+ if(listMode)w.appendChild(board(force));else{cities.forEach((c,i)=>w.appendChild(card(c,force,i)));w.appendChild(addCard())}foot()}
+let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(wantList()!==listMode)render()},150)});
 render();setInterval(()=>render(true),30*60e3);
 })();
 </script></body></html>
