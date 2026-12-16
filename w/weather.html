@@ -112,6 +112,11 @@ body{display:flex;flex-direction:column;padding-bottom:4px}
 .rows.grid .row:not(.open) .rh .wx{width:38px;height:34px}
 .rows.grid .row:not(.open) .x{position:absolute;top:3px;right:3px;width:18px;height:18px;line-height:18px;font-size:11px}
 .rows.grid .row{position:relative}
+.rows.grid.tight .row:not(.open){padding:4px 6px 4px 2px}
+.rows.grid.tight .row:not(.open) .rh{gap:3px}
+.rows.grid.tight .row:not(.open) .rh .wx{width:30px;height:28px}
+.rows.grid.tight .row:not(.open) .rn b{font-size:13px}
+.rows.grid.tight .row:not(.open) .rt .num{font-size:18px}
 .rows.more{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
 .ib{border:0;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--pink2),var(--vio));color:#fff;font-size:18px;font-weight:900;line-height:26px;box-shadow:0 6px 12px -6px rgba(179,139,255,.9);transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
 .ib:hover{transform:scale(1.1) rotate(90deg)}
@@ -344,7 +349,7 @@ function board(force){const el=document.createElement('div');el.className='card 
  el.innerHTML=`<div class="ct">🌤️ 天气<span class="tag">${cities.length} 个城市</span><span class="sp"><button class="ib" title="添加城市">+</button></span></div><div class="rows"></div>`;
  el.querySelector('.ib').onclick=()=>{SFX.tap();openAdd()};
  const rows=el.querySelector('.rows');cities.forEach((c,i)=>rows.appendChild(row(c,force,i)));
- rows.classList.toggle('grid',cities.length>=4&&($('wrap').clientWidth||innerWidth)>=340);
+ const bw=$('wrap').clientWidth||innerWidth;rows.classList.toggle('grid',cities.length>=4&&bw>=270);rows.classList.toggle('tight',bw<360);
  const fade=()=>rows.classList.toggle('more',rows.scrollTop+rows.clientHeight<rows.scrollHeight-4);rows.onscroll=fade;
  setTimeout(()=>{const o=rows.querySelector('.row.open');o&&o.scrollIntoView({block:'nearest'});fade()},60);setTimeout(fade,900);return el}
 function row(c,force,i){const el=document.createElement('div');el.className='row'+(i===openIdx?' open':'');el.style.animationDelay=(i*60)+'ms';
