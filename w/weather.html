@@ -104,7 +104,7 @@ body{display:flex;flex-direction:column;padding-bottom:4px}
 @media(hover:none){.row .x{opacity:1}}
 .row .fc{display:none;margin:4px 0 3px 6px}
 .row.open .fc{display:flex;animation:cardIn .35s cubic-bezier(.3,1.5,.5,1) both}
-/* 4+ cities: two compact tiles per line, the open city spans the full width */
+/* 3+ cities: two compact tiles per line, the open city spans the full width */
 .rows.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;align-content:start}
 .rows.grid .row.open{grid-column:1/-1}
 .rows.grid .row:not(.open) .rt span{display:none}
@@ -349,7 +349,7 @@ function board(force){const el=document.createElement('div');el.className='card 
  el.innerHTML=`<div class="ct">🌤️ 天气<span class="tag">${cities.length} 个城市</span><span class="sp"><button class="ib" title="添加城市">+</button></span></div><div class="rows"></div>`;
  el.querySelector('.ib').onclick=()=>{SFX.tap();openAdd()};
  const rows=el.querySelector('.rows');cities.forEach((c,i)=>rows.appendChild(row(c,force,i)));
- const bw=$('wrap').clientWidth||innerWidth;rows.classList.toggle('grid',cities.length>=4&&bw>=270);rows.classList.toggle('tight',bw<360);
+ const bw=$('wrap').clientWidth||innerWidth;rows.classList.toggle('grid',cities.length>=3&&bw>=270);rows.classList.toggle('tight',bw<360);
  const fade=()=>rows.classList.toggle('more',rows.scrollTop+rows.clientHeight<rows.scrollHeight-4);rows.onscroll=fade;
  setTimeout(()=>{const o=rows.querySelector('.row.open');o&&o.scrollIntoView({block:'nearest'});fade()},60);setTimeout(fade,900);return el}
 function row(c,force,i){const el=document.createElement('div');el.className='row'+(i===openIdx?' open':'');el.style.animationDelay=(i*60)+'ms';
