@@ -94,7 +94,7 @@ button{cursor:pointer}
  <div class="list" id="list"></div>
  <div id="form" hidden><div class="add"><input type="text" id="nm" maxlength="16" placeholder="生日、纪念日、截止日…"><input type="date" id="dt"><label><input type="checkbox" id="yr" checked>每年</label><button class="b1" id="ok">添加</button></div><div class="err" id="err"></div></div>
 </div>
-<script>window.HB_ENV='web';window.HB_ASSET={"robot_cheer.png": "../img/robot_cheer.webp", "robot_dash.png": "../img/robot_dash.webp", "robot_focus.png": "../img/robot_focus.webp", "robot_idle.png": "../img/robot_idle.webp", "robot_sleep.png": "../img/robot_sleep.webp", "robot_win.png": "../img/robot_win.webp", "slime.png": "../img/slime.webp"};window.HB_PAGES={"home": "43258b9f2509816e9248cc50521f38ca", "compass": "43658b9f25098145b22fd5b3a508ff91", "events": "43658b9f250981fdafcef85b32f54d57", "projects": "43658b9f250981ce93f2e5838e329dfd", "learn": "43658b9f2509811db5e2effc9076f915", "review": "43658b9f25098108b00afea0778bcad3", "data": "07458b9f250983aa832201988ed60ef0", "archive": "43658b9f250981a28e0de35bf1f2f527"};
+<script>window.HB_ENV='web';window.HB_ASSET={"robot_cheer.png": "../img/robot_cheer.webp", "robot_dash.png": "../img/robot_dash.webp", "robot_focus.png": "../img/robot_focus.webp", "robot_idle.png": "../img/robot_idle.webp", "robot_sleep.png": "../img/robot_sleep.webp", "robot_win.png": "../img/robot_win.webp", "slime.png": "../img/slime.webp"};window.HB_PAGES={"home": "43258b9f2509816e9248cc50521f38ca", "compass": "43658b9f25098145b22fd5b3a508ff91", "events": "43658b9f250981fdafcef85b32f54d57", "projects": "43658b9f250981ce93f2e5838e329dfd", "learn": "43658b9f2509811db5e2effc9076f915", "review": "43658b9f25098108b00afea0778bcad3", "data": "07458b9f250983aa832201988ed60ef0", "archive": "43658b9f250981a28e0de35bf1f2f527", "library": "43858b9f25098191b76dc6268ae70ed9"};
 /* ===== B kit: shared helpers for every widget (inlined by tools/build_b.py) ===== */
 const $=id=>document.getElementById(id),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp1=v=>Math.max(-1,Math.min(1,v));
@@ -212,13 +212,15 @@ const SEC={
   say:['先看「等你拍板」最多的那个','一次只推一个版本','做完记得在横幅点打怪']},
  learn:{t:'学习',s:'UE 程序化 TA · 课程 · 本周要学 · 技能书',emo:'1f4da',scene:'night',pose:'focus',
   say:['看到好课就丢进课程','今天学 25 分钟就算赢','错题也是资料']},
+ library:{t:'知识库',s:'想法 · 书 · 影视 · 笔记 · 想到就记',emo:'1f9e0',scene:'day',pose:'cheer',
+  say:['想到什么点「记一笔」','书和剧看完顺手打个分','好想法能一键转成项目']},
  review:{t:'复盘',s:'周复盘 · 月复盘 · 年复盘',emo:'1f4dd',scene:'rain',pose:'idle',
   say:['先看数字，再写感受','只写一条下周要改的','断了不清零，回来就好']},
  data:{t:'数据中心',s:'所有数据库都在这里 · 平时不用进来',emo:'1f5c4-fe0f',scene:'snow',pose:'sleep',
   say:['这里是仓库，平时不用来','改字段前先想想会不会断公式']},
  archive:{t:'归档',s:'旧版工作台和模板 · 只放不删',emo:'1f4e6',scene:'snow',pose:'sleep'}
 };
-const ORDER=['compass','events','projects','learn','review','data'];
+const ORDER=['compass','events','projects','learn','library','review'];
 const PAGES=window.HB_PAGES||{};
 /* open another Notion page in the same tab: the embed may navigate the top window after a click */
 const NOTION=(()=>{try{const u=new URL(document.referrer);if(/(^|\.)notion\.(so|com)$/.test(u.hostname))return u.origin}catch(e){}return 'https://www.notion.so'})();

@@ -81,7 +81,7 @@ body{padding:6px 6px 16px}
 @media(max-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cd .t{font-size:16px}}
 </style></head><body>
 <div class="grid" id="grid"></div>
-<script>window.HB_ENV='web';window.HB_ASSET={"robot_cheer.png": "../img/robot_cheer.webp", "robot_dash.png": "../img/robot_dash.webp", "robot_focus.png": "../img/robot_focus.webp", "robot_idle.png": "../img/robot_idle.webp", "robot_sleep.png": "../img/robot_sleep.webp", "robot_win.png": "../img/robot_win.webp", "slime.png": "../img/slime.webp"};window.HB_PAGES={"home": "43258b9f2509816e9248cc50521f38ca", "compass": "43658b9f25098145b22fd5b3a508ff91", "events": "43658b9f250981fdafcef85b32f54d57", "projects": "43658b9f250981ce93f2e5838e329dfd", "learn": "43658b9f2509811db5e2effc9076f915", "review": "43658b9f25098108b00afea0778bcad3", "data": "07458b9f250983aa832201988ed60ef0", "archive": "43658b9f250981a28e0de35bf1f2f527"};
+<script>window.HB_ENV='web';window.HB_ASSET={"robot_cheer.png": "../img/robot_cheer.webp", "robot_dash.png": "../img/robot_dash.webp", "robot_focus.png": "../img/robot_focus.webp", "robot_idle.png": "../img/robot_idle.webp", "robot_sleep.png": "../img/robot_sleep.webp", "robot_win.png": "../img/robot_win.webp", "slime.png": "../img/slime.webp"};window.HB_PAGES={"home": "43258b9f2509816e9248cc50521f38ca", "compass": "43658b9f25098145b22fd5b3a508ff91", "events": "43658b9f250981fdafcef85b32f54d57", "projects": "43658b9f250981ce93f2e5838e329dfd", "learn": "43658b9f2509811db5e2effc9076f915", "review": "43658b9f25098108b00afea0778bcad3", "data": "07458b9f250983aa832201988ed60ef0", "archive": "43658b9f250981a28e0de35bf1f2f527", "library": "43858b9f25098191b76dc6268ae70ed9"};
 /* ===== B kit: shared helpers for every widget (inlined by tools/build_b.py) ===== */
 const $=id=>document.getElementById(id),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp1=v=>Math.max(-1,Math.min(1,v));
@@ -199,13 +199,15 @@ const SEC={
   say:['先看「等你拍板」最多的那个','一次只推一个版本','做完记得在横幅点打怪']},
  learn:{t:'学习',s:'UE 程序化 TA · 课程 · 本周要学 · 技能书',emo:'1f4da',scene:'night',pose:'focus',
   say:['看到好课就丢进课程','今天学 25 分钟就算赢','错题也是资料']},
+ library:{t:'知识库',s:'想法 · 书 · 影视 · 笔记 · 想到就记',emo:'1f9e0',scene:'day',pose:'cheer',
+  say:['想到什么点「记一笔」','书和剧看完顺手打个分','好想法能一键转成项目']},
  review:{t:'复盘',s:'周复盘 · 月复盘 · 年复盘',emo:'1f4dd',scene:'rain',pose:'idle',
   say:['先看数字，再写感受','只写一条下周要改的','断了不清零，回来就好']},
  data:{t:'数据中心',s:'所有数据库都在这里 · 平时不用进来',emo:'1f5c4-fe0f',scene:'snow',pose:'sleep',
   say:['这里是仓库，平时不用来','改字段前先想想会不会断公式']},
  archive:{t:'归档',s:'旧版工作台和模板 · 只放不删',emo:'1f4e6',scene:'snow',pose:'sleep'}
 };
-const ORDER=['compass','events','projects','learn','review','data'];
+const ORDER=['compass','events','projects','learn','library','review'];
 const PAGES=window.HB_PAGES||{};
 /* open another Notion page in the same tab: the embed may navigate the top window after a click */
 const NOTION=(()=>{try{const u=new URL(document.referrer);if(/(^|\.)notion\.(so|com)$/.test(u.hostname))return u.origin}catch(e){}return 'https://www.notion.so'})();
@@ -229,7 +231,7 @@ function dueOf(x,t){if(!x.date)return null;let d=new Date(x.date+'T00:00:00');if
 function yearPct(){const d=new Date(),y=d.getFullYear(),a=new Date(y,0,1),b=new Date(y+1,0,1);return Math.floor((d-a)/(b-a)*100)}
 
 (()=>{
-const SUB={compass:'愿景 · 年度目标 · 人生排序',events:'今天 · 日历 · 收集箱',projects:'开发项目 · 版本路线',learn:'UE TA · 课程 · 技能书',review:'周 · 月 · 年复盘',data:'全部数据库'};
+const SUB={compass:'愿景 · 年度目标 · 人生排序',events:'今天 · 日历 · 收集箱',projects:'开发项目 · 版本路线',learn:'UE TA · 课程 · 技能书',library:'想法 · 书架 · 影视墙',review:'周 · 月 · 年复盘',data:'全部数据库'};
 $('grid').innerHTML=ORDER.map((k,i)=>`<button class="cd" data-k="${k}" style="animation-delay:${i*.06}s"><div class="bg" style="background-image:url(${A('bg_'+SEC[k].scene+'.webp')})"></div><div class="sh"></div><img class="ic" src="${EMO(SEC[k].emo)}" alt=""><span class="k" id="k_${k}"></span><div class="t">${SEC[k].t}<i>›</i></div><div class="s">${SUB[k]}</div><div class="bubble"></div></button>`).join('');
 function nums(){const w=stats(0),n=nextDay(),v={
  compass:n?(n.n?`${n.name} <b>${n.n}</b> 天`:`今天 ${n.name}`):`今年 <b>${yearPct()}%</b>`,
@@ -237,7 +239,8 @@ function nums(){const w=stats(0),n=nextDay(),v={
  projects:`本周打怪 <b>${w.kills||0}</b>`,
  learn:`连胜 <b>${streakNow()}</b> 天`,
  review:w.down?'BOSS 已倒 🎉':`BOSS <b>${w.hp==null?100:w.hp}%</b>`,
- data:'<b>11</b> 个库'};for(const k in v)$('k_'+k).innerHTML=v[k]}
+ library:'想到就记 ✏️',
+ data:'<b>11</b> 个库'};for(const k in v)if($('k_'+k))$('k_'+k).innerHTML=v[k]}
 nums();setInterval(nums,60000);addEventListener('storage',nums);BUS.on(()=>setTimeout(nums,300));
 $$('.cd').forEach(b=>b.onclick=()=>{SFX.tap();if(!goPage(b.dataset.k))bubbleSay(b.querySelector('.bubble'),'这一页还没连上',1800)});
 })();
